@@ -1,7 +1,9 @@
 import { isValidSchoolSlug } from '@schoolerp/shared';
+import { COMPANY_EMAIL } from '@/config/brand';
 
 export const BASE_DOMAIN = (import.meta.env.VITE_BASE_DOMAIN ?? 'localhost').toLowerCase();
-export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? 'sales@schoolerp.local';
+/** Where "Request a demo" and the guide send people: the company address, else the env value. */
+export const CONTACT_EMAIL = COMPANY_EMAIL || (import.meta.env.VITE_CONTACT_EMAIL ?? 'sales@schoolerp.local');
 
 /**
  * Everything runs on the main domain, by path: the public site at /, the single sign-in at /login,
@@ -14,7 +16,7 @@ export function isMainDomain(hostname = window.location.hostname): boolean {
 }
 
 /** First path segments that belong to the public site, never a school. */
-const SITE_PATHS = new Set(['', 'login', 'register', 'scholarship', 'access', 'signup', 'pay', 'sso', 'guide', 'tour', 'watch', 'privacy', 'terms']);
+const SITE_PATHS = new Set(['', 'login', 'register', 'scholarship', 'access', 'signup', 'pay', 'sso', 'guide', 'tour', 'watch', 'privacy', 'terms', 'refund', 'service-policy']);
 
 export type AppLocation =
   | { app: 'site' }

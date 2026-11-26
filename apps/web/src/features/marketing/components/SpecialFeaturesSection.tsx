@@ -1,4 +1,4 @@
-import { Award, BellRing, Check, Crown, FileSpreadsheet, FileText, Globe, KeyRound, Landmark, MapPin, Palette, PlayCircle, ShieldAlert, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Award, BellRing, Check, Crown, FileSpreadsheet, FileText, Globe, KeyRound, Landmark, MapPin, Palette, PlayCircle, ShieldAlert, ShieldCheck, TrendingUp, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { SectionHeading } from '@/features/marketing/components/Reveal';
@@ -119,6 +119,22 @@ const SPECIALS: Special[] = [
           <MapPin className="relative text-orange-600" size={30} />
         </div>
         <div className="mt-3 flex items-center justify-between text-sm"><span className="font-semibold">Checked in 07:46</span><span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">Inside campus</span></div>
+      </Frame>
+    ),
+  },
+  {
+    key: 'performance', icon: TrendingUp, title: 'See how every student and teacher is doing',
+    text: 'One score for each person, made from what the school already records. Look at today, this week, a month or any dates you choose, then open anyone for the trend.',
+    points: ['Students: attendance, homework and exam results', 'Teachers: classes held, own attendance, attendance marking, grading and their students’ results', 'Filter by class, section or campus, and by any period', 'Sorted so the people who need support come first'],
+    visual: () => (
+      <Frame label="Performance · Last 30 days">
+        {[['Ayaan Khan', 92, 'bg-emerald-500'], ['Hira Malik', 74, 'bg-sky-500'], ['Bilal Raza', 58, 'bg-amber-500'], ['Zara Ahmed', 31, 'bg-rose-500']].map(([name, v, bar]) => (
+          <div key={name as string} className="mb-2.5 flex items-center gap-3 text-sm last:mb-0">
+            <span className="w-24 shrink-0 truncate font-semibold">{name}</span>
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"><motion.span initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} className={`block h-full rounded-full ${bar}`} /></span>
+            <span className="w-8 text-right tabular-nums text-slate-600 dark:text-slate-300">{v}</span>
+          </div>
+        ))}
       </Frame>
     ),
   },

@@ -1,80 +1,95 @@
+import { ArrowLeft, Printer } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
 import { useForcedLightTheme } from '@/app/providers/ThemeProvider';
 import { BrandLockup } from '@/components/brand/BrandLogo';
-import { PRODUCT_NAME } from '@/config/brand';
-import { CONTACT_EMAIL } from '@/config/site';
+import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE, PRODUCT_NAME } from '@/config/brand';
 import { useSiteScale } from '@/features/marketing/hooks/useSiteScale';
-import { usePublicSiteSettings } from '@/features/website/siteService';
+import { LEGAL_DOCS, LEGAL_EFFECTIVE, LEGAL_VERSION, type Clause, type LegalKind } from '@/features/marketing/pages/legal.content';
 
-type Section = [heading: string, body: string[]];
+const ORDER: LegalKind[] = ['terms', 'privacy', 'refund', 'service'];
+const ROUTE: Record<LegalKind, string> = { terms: '/terms', privacy: '/privacy', refund: '/refund', service: '/service-policy' };
 
-const COMPANY = 'ANet Cyber Solutions';
-const UPDATED = '18 November 2026';
+/** One numbered clause (3.2), with its lettered list when it has one. */
+function ClauseView({ n, clause }: { n: string; clause: Clause }) {
+  const text = typeof clause === 'string' ? clause : clause.text;
+  const list = typeof clause === 'string' ? null : clause.list;
+  return (
+    <div className="mt-3 grid grid-cols-[3rem_1fr] gap-x-2 sm:grid-cols-[3.5rem_1fr]">
+      <span className="pt-0.5 text-sm font-semibold tabular-nums text-slate-500">{n}</span>
+      <div>
+        <p className="leading-relaxed text-slate-700">{text}</p>
+        {list && (
+          <ol className="mt-2 list-[lower-alpha] space-y-1.5 pl-6 leading-relaxed text-slate-700 marker:font-medium marker:text-slate-500">
+            {list.map((item) => <li key={item}>{item}</li>)}
+          </ol>
+        )}
+      </div>
+    </div>
+  );
+}
 
-const PRIVACY: Section[] = [
-  ['Who we are', [`${PRODUCT_NAME} is a school management service run by ${COMPANY}. This page explains what information the service collects, why, and what you can ask us to do with it.`]],
-  ['What we collect', [
-    'Account details: name, email address, mobile number and role (administrator, principal, teacher, staff, accountant, parent or student).',
-    'School records entered by schools: students, staff, classes, attendance, timetables, fees, invoices, results, complaints, documents and messages. The school decides what it enters and is responsible for it.',
-    'When a school applies to join: the owner’s CNIC and the school’s NTN, used only to verify the application. The CNIC is erased once the application is decided; only a one-way fingerprint and the last four digits are kept to spot duplicate applications.',
-    'Location: when staff check in for attendance, the phone’s position is compared with the school’s campus area. It is used only for that check-in.',
-    'Fingerprint or face: when a teacher uses fingerprint or face for attendance, the check happens on the phone. Your fingerprint or face is never sent to us. We store only a public key that proves the phone made the check.',
-    'Technical data: device and browser type, and sign-in times, kept for security.',
-  ]],
-  ['Sign in with Google', ['If you choose “Continue with Google”, we receive your email address and name from Google to confirm that the mailbox is yours. We do not receive your Google password and we do not read your Google data.']],
-  ['How we use it', ['To run the service for your school, to verify applications, to send sign-in codes, receipts, notices and notifications, to keep the service secure, and to fix problems. We do not sell personal information and we do not show advertising.']],
-  ['Who sees it', ['Each school’s data is separated from every other school’s. Only people in that school, with the permission their role gives, can see it. Our team can access it only to run, secure and support the service. We use email and hosting providers to deliver the service; they process data on our behalf.']],
-  ['How long we keep it', ['We keep a school’s data while it uses the service. When a school leaves, it can ask us to delete or export its data.']],
-  ['Security', ['Sign-in uses passwords and short-lived tokens, connections are encrypted, and access is limited by role. No system is perfectly secure, so please keep your password private.']],
-  ['Your choices', [`You can ask to see, correct or delete your information. Students’ and parents’ requests go through their school first. To contact us, write to the email below.`]],
-  ['Changes', ['If we change this policy we will update the date at the top of this page.']],
-];
-
-const TERMS: Section[] = [
-  ['Agreement', [`These terms apply when you use ${PRODUCT_NAME}, run by ${COMPANY}. By signing in or registering a school you accept them.`]],
-  ['Who can use it', ['Schools whose application we have verified and approved, and the people the school gives accounts to. The person who registers a school confirms they are authorised to act for it and that the details they give (including CNIC and NTN) are true.']],
-  ['Your account', ['Keep your sign-in details private. You are responsible for what happens under your account. Do not share a password or let someone else mark your attendance. Tell us at once if you think an account was misused.']],
-  ['School data', ['The school owns the data it enters. It is responsible for having the right to enter it, for keeping it accurate, and for telling its students, parents and staff how it is used. We process it only to provide the service.']],
-  ['Acceptable use', ['Do not use the service to break the law, harass anyone, upload harmful files, try to reach another school’s data, or disrupt the service.']],
-  ['Trials, plans and fees', ['A school may receive a trial, the length of which we set when we approve its application. Plans and fees, where they apply, are agreed with the school. We may suspend an account that is misused or unpaid.']],
-  ['Availability', ['We work to keep the service running and to keep data safe, but we cannot promise it will always be available or error-free. The app can work offline; changes made offline are sent when the connection returns.']],
-  ['Limits of responsibility', ['To the extent the law allows, the service is provided “as is” and we are not liable for indirect or consequential loss. Nothing here limits any right you have that cannot be limited by law.']],
-  ['Ending', ['A school may stop using the service at any time. We may end access for serious or repeated breaches of these terms.']],
-  ['Changes and contact', ['We may update these terms and will change the date above when we do. Questions: write to the email below.']],
-];
-
-/** Public privacy policy and terms of service (linked from the Google sign-in consent screen). */
-export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
+/** The four public policies: Terms and Conditions, Privacy, Refund and Cancellation, Service Delivery. */
+export function LegalPage({ kind }: { kind: LegalKind }) {
   useSiteScale();
   useForcedLightTheme();
-  const site = usePublicSiteSettings().data;
-  const email = site?.contactEmail ?? CONTACT_EMAIL;
-  const title = kind === 'privacy' ? 'Privacy policy' : 'Terms of service';
-  const sections = kind === 'privacy' ? PRIVACY : TERMS;
-  useEffect(() => { document.title = `${title} | ${PRODUCT_NAME}`; }, [title]);
+  const doc = LEGAL_DOCS[kind];
+  useEffect(() => { document.title = `${doc.title} | ${PRODUCT_NAME}`; }, [doc.title]);
+  // A new page always opens at its top, not where the page before was scrolled to.
+  useEffect(() => { window.scrollTo(0, 0); }, [kind]);
+
   return (
     <div className="min-h-dvh bg-white text-slate-800">
       <header className="border-b border-slate-200">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 sm:px-8"><Link to="/" aria-label={`${PRODUCT_NAME} home`}><BrandLockup size="sm" /></Link></div>
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <Link to="/" aria-label={`${PRODUCT_NAME} home`}><BrandLockup size="sm" /></Link>
+          <button type="button" onClick={() => window.print()} className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 sm:inline-flex print:hidden"><Printer size={15} /> Print</button>
+        </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8">
-        <Link to="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline"><ArrowLeft size={15} /> Back to {PRODUCT_NAME}</Link>
-        <h1 className="font-display text-4xl font-semibold text-slate-900">{title}</h1>
-        <p className="mt-2 text-sm text-slate-500">Last updated {UPDATED}</p>
-        {sections.map(([h, body]) => (
-          <section key={h} className="mt-8">
-            <h2 className="text-lg font-bold text-slate-900">{h}</h2>
-            {body.length > 1
-              ? <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-slate-700">{body.map((b) => <li key={b}>{b}</li>)}</ul>
-              : <p className="mt-2 leading-relaxed text-slate-700">{body[0]}</p>}
+
+      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
+        <Link to="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline print:hidden"><ArrowLeft size={15} /> Back to {PRODUCT_NAME}</Link>
+
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">{COMPANY_NAME}</p>
+        <h1 className="mt-2 font-display text-4xl font-semibold text-slate-900 sm:text-5xl">{doc.title}</h1>
+        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-sm text-slate-500">
+          <div className="flex gap-1.5"><dt className="font-semibold text-slate-600">Effective date:</dt><dd>{LEGAL_EFFECTIVE}</dd></div>
+          <div className="flex gap-1.5"><dt className="font-semibold text-slate-600">Version:</dt><dd>{LEGAL_VERSION}</dd></div>
+        </dl>
+        <p className="mt-6 rounded-xl border-l-4 border-orange-500 bg-orange-50/60 px-4 py-3 leading-relaxed text-slate-700">{doc.intro}</p>
+
+        <nav aria-label="Contents" className="mt-8 rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">Contents</h2>
+          <ol className="mt-3 text-[15px] sm:columns-2 sm:gap-x-8">
+            {doc.sections.map((s, i) => (
+              <li key={s.title} className="flex gap-2 break-inside-avoid py-0.5">
+                <span className="w-6 shrink-0 text-right tabular-nums text-slate-400">{i + 1}.</span>
+                <a href={`#s${i + 1}`} className="text-primary-700 hover:underline">{s.title}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        {doc.sections.map((s, i) => (
+          <section key={s.title} id={`s${i + 1}`} className="scroll-mt-6 pt-9">
+            <h2 className="flex gap-3 border-b border-slate-200 pb-2 text-xl font-bold text-slate-900"><span className="text-slate-400 tabular-nums">{i + 1}.</span>{s.title}</h2>
+            {s.clauses.map((c, j) => <ClauseView key={j} n={`${i + 1}.${j + 1}`} clause={c} />)}
           </section>
         ))}
-        <section className="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-5">
+
+        <section className="mt-12 rounded-xl border border-slate-200 bg-slate-50 p-5">
           <h2 className="text-lg font-bold text-slate-900">Contact</h2>
-          <p className="mt-1 text-slate-700">{COMPANY} · <a className="font-semibold text-primary-700 hover:underline" href={`mailto:${email}`}>{email}</a></p>
+          <p className="mt-1 text-slate-700">{COMPANY_NAME}</p>
+          <p className="text-slate-700">{COMPANY_ADDRESS}</p>
+          <p className="text-slate-700">
+            <a className="font-semibold text-primary-700 hover:underline" href={`tel:${COMPANY_PHONE.replace(/\s/g, '')}`}>{COMPANY_PHONE}</a>
+            {COMPANY_EMAIL && <> · <a className="font-semibold text-primary-700 hover:underline" href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a></>}
+          </p>
         </section>
+
+        <nav aria-label="Policies" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm print:hidden">
+          {ORDER.filter((k) => k !== kind).map((k) => <Link key={k} to={ROUTE[k]} className="font-semibold text-primary-700 hover:underline">{LEGAL_DOCS[k].title}</Link>)}
+        </nav>
       </main>
     </div>
   );

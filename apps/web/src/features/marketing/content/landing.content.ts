@@ -31,6 +31,7 @@ export const SECTIONS = [
   { id: 'features', label: 'Features' },
   { id: 'roles', label: 'Dashboards' },
   { id: 'modules', label: 'Modules' },
+  { id: 'app', label: 'Mobile app' },
   { id: 'special', label: 'Why us' },
   { id: 'numbers', label: 'At a glance' },
   { id: 'plans', label: 'Plans' },
