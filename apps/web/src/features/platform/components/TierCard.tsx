@@ -1,3 +1,4 @@
+import { discountRunning, untilLabel } from '@/lib/discount';
 import { FEATURE_INFO } from '@schoolerp/shared';
 import { Building2, Check, Crown, Eye, EyeOff, GraduationCap, Pencil, Rocket, Sparkles, Trash2, Users, Zap, type LucideIcon } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
@@ -29,6 +30,9 @@ export function TierCard({ tier, onEdit, onToggle, onDelete, busy }: { tier: Tie
         <div className="text-sm text-white/80">{tier.code} · {tier.pricingModel.replaceAll('_', ' ')}</div>
         <div className="mt-3 font-display text-2xl font-extrabold">{monthly ?? 'On request'}{monthly && <span className="text-sm font-semibold text-white/80"> / month</span>}</div>
         <div className="text-sm text-white/80">{yearly ? `${yearly} / year` : 'Yearly: on request'}</div>
+        {discountRunning(tier.discountPercent, tier.discountEndsAt) && (
+          <div className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold">{tier.discountPercent}% off{tier.discountLabel ? ` · ${tier.discountLabel}` : ''}{tier.discountEndsAt ? ` · ${untilLabel(tier.discountEndsAt)}` : ''}</div>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5 text-sm">
         <dl className="space-y-2">

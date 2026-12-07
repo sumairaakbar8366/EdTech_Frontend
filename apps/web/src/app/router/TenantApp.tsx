@@ -96,7 +96,12 @@ function SignedInRoutes({ tenant }: { tenant: Tenant }) {
       {!me ? (
         <Route path="*" element={<Navigate to="/login" replace />} />
       ) : me.scope === 'platform' ? (
-        platformRouteTree(me)
+        me.admin.mustChangePassword ? (
+          // A temporary password must be replaced before the console opens (the API enforces it too).
+          <Route path="*" element={<ChangePasswordPage />} />
+        ) : (
+          platformRouteTree(me)
+        )
       ) : me.user.mustChangePassword ? (
         // An administrator-issued password must be replaced before anything else (the API enforces it too).
         <Route path="*" element={<ChangePasswordPage />} />

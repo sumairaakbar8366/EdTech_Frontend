@@ -1,4 +1,5 @@
-import { LifeBuoy, LogOut, UserCog } from 'lucide-react';
+import { IdCard, LifeBuoy, LogOut, UserCog } from 'lucide-react';
+import { AreaLink } from '@/app/router/area';
 import { marketingOrigin } from '@/config/site';
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -44,6 +45,11 @@ export function SidebarUser({ name, detail, compact }: { name: string; detail: s
           </a>
         )}
         {me?.scope === 'school' && (
+          <AreaLink to="/profile-details" className="rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white" aria-label="My profile" title="My profile">
+            <IdCard size={16} />
+          </AreaLink>
+        )}
+        {me && (
           <button onClick={() => setAccount(true)} className="rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white" aria-label="My account" title="My account: User ID, email, password">
             <UserCog size={16} />
           </button>

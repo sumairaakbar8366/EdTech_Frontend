@@ -13,6 +13,10 @@ export interface Tier {
   currency: string;
   isActive: boolean;
   sortOrder: number;
+  /** A percentage off (0 = none), its label, and its last day. */
+  discountPercent: number;
+  discountLabel: string | null;
+  discountEndsAt: string | null;
   features: PlanFeature[];
   /** Schools on this plan now. */
   schools: { paying: number; trial: number };
@@ -21,6 +25,9 @@ export interface Tier {
 }
 
 export interface TierPayload {
+  discountPercent?: number;
+  discountLabel?: string | null;
+  discountEndsAt?: string | null;
   code?: string;
   name: string;
   pricingModel: string;

@@ -5,6 +5,7 @@ import { TIERS_KEY } from '@/features/platform/hooks/usePlatform';
 import { platformService } from '@/features/platform/services/platformService';
 import type { Tier, TierPayload } from '@/features/platform/types/platform.types';
 import { errorMessage } from '@/lib/errors';
+import { afterDiscount, discountRunning, pktDate } from '@/lib/discount';
 import { onSubmit } from '@/lib/forms';
 import { useAction } from '@/lib/hooks/useAction';
 
@@ -16,7 +17,7 @@ const PRICING = [
 ];
 const CURRENCIES = ['PKR', 'USD', 'AED', 'SAR', 'GBP', 'EUR'];
 
-type Form = { code: string; name: string; pricingModel: string; priceMonthly: string; priceAnnual: string; currency: string; maxCampuses: string; maxStudents: string; maxStaff: string; features: PlanFeature[]; isActive: boolean; sortOrder: string };
+type Form = { code: string; name: string; pricingModel: string; priceMonthly: string; priceAnnual: string; currency: string; maxCampuses: string; maxStudents: string; maxStaff: string; features: PlanFeature[]; discountPercent: string; discountLabel: string; discountEndsAt: string; isActive: boolean; sortOrder: string };
 
 const toForm = (t?: Tier): Form => ({
   code: t?.code ?? '',
@@ -29,6 +30,9 @@ const toForm = (t?: Tier): Form => ({
   maxStudents: t?.maxStudents?.toString() ?? '',
   maxStaff: t?.maxStaff?.toString() ?? '',
   features: t?.features ?? ['core'],
+  discountPercent: t?.discountPercent ? String(t.discountPercent) : '',
+  discountLabel: t?.discountLabel ?? '',
+  discountEndsAt: t?.discountEndsAt ? pktDate(t.discountEndsAt) : '',
   isActive: t?.isActive ?? true,
   sortOrder: t?.sortOrder?.toString() ?? '',
 });
@@ -43,6 +47,7 @@ export function TierFormModal({ open, tier, onClose }: { open: boolean; tier?: T
   }, [open, tier]);
   const save = useAction(
     () => {
+      const pct = Math.min(90, Math.max(0, Math.round(Number(f.discountPercent) || 0)));
       const body: TierPayload = {
         name: f.name.trim(),
         pricingModel: f.pricingModel,
@@ -54,6 +59,9 @@ export function TierFormModal({ open, tier, onClose }: { open: boolean; tier?: T
         maxStaff: num(f.maxStaff),
         features: f.features,
         isActive: f.isActive,
+        discountPercent: pct,
+        discountLabel: pct > 0 ? f.discountLabel.trim() || null : null,
+        discountEndsAt: pct > 0 && f.discountEndsAt ? f.discountEndsAt : null,
         ...(f.sortOrder.trim() && { sortOrder: Number(f.sortOrder) }),
       };
       return editing ? platformService.updateTier({ id: tier!.id, ...body }) : platformService.createTier({ ...body, code: f.code.trim().toLowerCase() });
@@ -91,6 +99,21 @@ export function TierFormModal({ open, tier, onClose }: { open: boolean; tier?: T
             <Field label="Monthly price" hint="Leave empty for “on request”"><Input type="number" min={0} step="0.01" value={f.priceMonthly} onChange={text('priceMonthly')} placeholder="On request" /></Field>
             <Field label="Yearly price" hint="Leave empty for “on request”"><Input type="number" min={0} step="0.01" value={f.priceAnnual} onChange={text('priceAnnual')} placeholder="On request" /></Field>
           </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Discount <span className="font-normal normal-case tracking-normal text-slate-500">(optional: shown on the website and taken off at checkout)</span></legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="Percent off" hint="0 = no discount, up to 90"><Input type="number" min={0} max={90} step={1} value={f.discountPercent} onChange={text('discountPercent')} placeholder="e.g. 20" /></Field>
+            <Field label="Name of the offer" hint="e.g. Launch offer"><Input maxLength={40} value={f.discountLabel} onChange={text('discountLabel')} disabled={!Number(f.discountPercent)} placeholder="Launch offer" /></Field>
+            <Field label="Last day" hint="Empty = until you turn it off"><Input type="date" value={f.discountEndsAt} onChange={text('discountEndsAt')} disabled={!Number(f.discountPercent)} /></Field>
+          </div>
+          {Number(f.discountPercent) > 0 && (
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              {discountRunning(Number(f.discountPercent), f.discountEndsAt ? `${f.discountEndsAt}T23:59:59+05:00` : null) ? 'Schools will see: ' : 'This offer has ended: '}
+              {[['monthly', f.priceMonthly], ['yearly', f.priceAnnual]].filter(([, v]) => v).map(([n, v]) => `${n} ${f.currency} ${Number(v).toLocaleString()} → ${f.currency} ${afterDiscount(Number(v), Number(f.discountPercent)).toLocaleString()}`).join(' · ') || 'set a price to see the result'}
+            </p>
+          )}
         </fieldset>
 
         <fieldset>

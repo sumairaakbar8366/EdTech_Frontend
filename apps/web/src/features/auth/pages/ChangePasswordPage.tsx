@@ -10,7 +10,8 @@ import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordFor
  */
 export function ChangePasswordPage() {
   const { me, logout } = useAuth();
-  const name = me?.scope === 'school' ? `${me.user.firstName} ${me.user.lastName}` : '';
+  const name = me?.scope === 'school' ? `${me.user.firstName} ${me.user.lastName}` : me?.scope === 'platform' ? me.admin.name : '';
+  const who = me?.scope === 'platform' ? 'The owner who added you' : 'Your school';
   return (
     <div className="flex min-h-screen items-center justify-center p-4 sm:p-6">
       <Backdrop variant="hero" />
@@ -19,7 +20,7 @@ export function ChangePasswordPage() {
           <IconTile icon={KeyRound} size="lg" />
           <div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">Set your own password</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Welcome{name ? `, ${name}` : ''}. Your school gave you a temporary password; choose a new one to continue.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Welcome{name ? `, ${name}` : ''}. {who} gave you a temporary password; choose your own to continue.</p>
           </div>
         </div>
         <ChangePasswordForm submitLabel="Save and continue" />

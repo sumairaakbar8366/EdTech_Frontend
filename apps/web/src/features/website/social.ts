@@ -12,7 +12,7 @@ export interface SocialLinks {
 export type SocialKey = keyof SocialLinks;
 
 export const SOCIAL_FIELDS: { key: SocialKey; label: string; placeholder: string }[] = [
-  { key: 'whatsapp', label: 'WhatsApp number', placeholder: '+923001234567' },
+  { key: 'whatsapp', label: 'WhatsApp number or business link', placeholder: '+923001234567 or https://wa.me/923001234567' },
   { key: 'facebookUrl', label: 'Facebook page', placeholder: 'https://facebook.com/yourpage' },
   { key: 'instagramUrl', label: 'Instagram', placeholder: 'https://instagram.com/yourname' },
   { key: 'youtubeUrl', label: 'YouTube channel', placeholder: 'https://youtube.com/@yourchannel' },
