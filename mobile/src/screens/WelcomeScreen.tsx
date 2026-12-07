@@ -114,7 +114,6 @@ export function WelcomeScreen({ school, signedIn, onLogin, onRequestAccess, onRe
             </View>
             <Switch value={quickUnlock && !!support?.available} onValueChange={onQuickUnlock} disabled={!support?.available} trackColor={{ true: COLORS.action }} accessibilityLabel="Unlock with fingerprint or face" />
           </View>
-          <Text size={11.5} weight="600" style={{ color: COLORS.muted, textAlign: 'center' }}>Powered by ANet Cyber Solutions</Text>
         </ScrollView>
       </SafeAreaView>
     </LinearGradient>
