@@ -10,13 +10,14 @@ export interface Overview {
   activeSchools: number; newOpportunities: number;
 }
 export interface Opportunity { id: string; schoolId: string; title: string; kind: string; startsOn: string | null; details: string | null; status: 'new' | 'offered' | 'dismissed'; createdAt: string; school: { id: string; name: string }; offers: number }
-export interface Sponsor { id: string; name: string; kind: string; contactName: string | null; email: string | null; phone: string | null; notes: string | null; isActive: boolean; _count: { programs: number } }
+export interface Sponsor { id: string; name: string; kind: string; contactName: string | null; email: string | null; phone: string | null; notes: string | null; isActive: boolean; websiteUrl?: string | null; tagline?: string | null; showOnSite?: boolean; _count: { programs: number } }
 export type ProgramStatus = 'draft' | 'recruiting' | 'live' | 'closed';
 export interface Program {
   id: string; title: string; sponsorId: string | null; sponsor: { id: string; name: string } | null; description: string | null; criteria: string | null; awardAmount: number | null; budget: number | null; currency: string; slots: number; deadline: string | null; status: ProgramStatus;
   offersSent: number; offersAnswered: number; students: number; committed: number; disbursed: number; slotsLeft: number;
   targetLevels: number[]; period: 'yearly' | 'semester'; currentPeriod: string | null; continuesToUndergrad: boolean; minAverage: number; minAttendance: number; needRequired: boolean;
   kind: 'scholarship' | 'prize'; prizes: Prize[];
+  isPublic: boolean; maxPerSchool: number; testTotalMarks: number;
 }
 export interface Prize { position: string; title: string; amount: number }
 export interface Nomination { position: string; studentName: string; className: string | null }
@@ -25,8 +26,8 @@ export interface ReqGrant { id: string; studentName: string; className: string |
 export interface ScholarshipRequest { id: string; status: 'submitted' | 'approved' | 'rejected'; studentsRequested: number; contactName: string | null; contactEmail: string | null; answers: Record<string, unknown>; reviewNote: string | null; createdAt: string; school: { id: string; name: string }; program: { id: string; title: string; awardAmount: number | null; kind: 'scholarship' | 'prize'; prizes: Prize[] }; nominations: Nomination[]; grants: ReqGrant[] }
 export interface Grant { id: string; studentName: string; className: string | null; amount: number; status: 'pledged' | 'disbursed' | 'cancelled'; awardedOn: string; disbursedOn: string | null; school: { id: string; name: string }; program: { id: string; title: string; currency: string } }
 export interface SchoolRow { id: string; name: string; slug: string; city: string | null; province: string | null; plan: string; students: number; newStudents: number; teachers: number; staff: number; attendancePercent: number | null; collected: number; billed: number; outstanding: number; salaries: number; surplus: number; admissions: number; scholarshipChildren: number; scholarshipAmount: number; offers: number }
-export type SponsorInput = { name: string; kind?: string; contactName?: string; email?: string; phone?: string; notes?: string; isActive?: boolean };
-export type ProgramInput = { kind?: 'scholarship' | 'prize'; prizes?: Prize[]; targetLevels?: number[]; period?: 'yearly' | 'semester'; currentPeriod?: string | null; continuesToUndergrad?: boolean; minAverage?: number; minAttendance?: number; needRequired?: boolean; title: string; sponsorId?: string | null; description?: string; criteria?: string; awardAmount?: number | null; budget?: number | null; slots?: number; deadline?: string | null; status?: ProgramStatus };
+export type SponsorInput = { name: string; kind?: string; contactName?: string; email?: string; phone?: string; notes?: string; isActive?: boolean; websiteUrl?: string; tagline?: string; showOnSite?: boolean };
+export type ProgramInput = { isPublic?: boolean; maxPerSchool?: number; testTotalMarks?: number; kind?: 'scholarship' | 'prize'; prizes?: Prize[]; targetLevels?: number[]; period?: 'yearly' | 'semester'; currentPeriod?: string | null; continuesToUndergrad?: boolean; minAverage?: number; minAttendance?: number; needRequired?: boolean; title: string; sponsorId?: string | null; description?: string; criteria?: string; awardAmount?: number | null; budget?: number | null; slots?: number; deadline?: string | null; status?: ProgramStatus };
 
 export interface CandidateRow { id: string; periodLabel: string; studentName: string; className: string; level: number; average: number; attendance: number; meritScore: number; needScore: number; rankScore: number; reasons: string[]; needNote: string; status: 'confirmed' | 'selected' | 'rejected' | 'awarded'; school: { id: string; name: string } }
 export interface CandidateList { period: string; periods: string[]; program: { id: string; title: string; slots: number; targetLevels: number[]; continuesToUndergrad: boolean }; items: CandidateRow[] }
