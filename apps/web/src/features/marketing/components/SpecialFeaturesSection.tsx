@@ -1,4 +1,4 @@
-import { Award, BellRing, Check, Crown, FileSpreadsheet, FileText, Globe, KeyRound, Landmark, MapPin, Palette, PlayCircle, ShieldAlert, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Award, BellRing, Check, Crown, Fingerprint, FileSpreadsheet, FileText, Globe, History, KeyRound, Landmark, ListChecks, MapPin, Palette, PlayCircle, ShieldAlert, ShieldCheck, TrendingUp, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { SectionHeading } from '@/features/marketing/components/Reveal';
@@ -61,6 +61,22 @@ const SPECIALS: Special[] = [
     ),
   },
   {
+    key: 'setup', icon: ListChecks, title: 'Set up your whole school in minutes',
+    text: 'Say how many classes, sections, subjects and rooms you have, once. Everything is added together, and repeated for every campus. No more adding them one by one.',
+    points: ['Grade 1 to Grade 10 in one go, with Nursery, Prep and KG if you want', 'A, B, C sections for every class and every campus', 'Common subjects ticked, with their codes made for you', 'Copy one class’s sections and subjects to the others', 'Safe to run again: what you already have is never changed'],
+    visual: () => (
+      <Frame label="Academics · Quick setup">
+        <div className="flex flex-wrap gap-1.5">
+          {['Classes', 'Sections', 'Subjects', 'Rooms', 'Review'].map((t, i) => <span key={t} className={`rounded-full px-2.5 py-1 text-xs font-bold ${i < 4 ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700 ring-1 ring-orange-300'}`}>{i + 1}. {t}</span>)}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+          {[['10', 'classes'], ['20', 'sections'], ['7', 'subjects'], ['12', 'rooms']].map(([n, l]) => <div key={l} className="rounded-lg bg-slate-100 px-3 py-2 dark:bg-white/5"><b className="text-lg tabular-nums">{n}</b> <span className="text-slate-500">{l}</span></div>)}
+        </div>
+        <div className="mt-3 rounded-lg bg-orange-100 px-3 py-2 text-center text-sm font-bold uppercase text-orange-700 ring-1 ring-orange-300">Create everything</div>
+      </Frame>
+    ),
+  },
+  {
     key: 'forms', clip: 'master', icon: FileText, title: 'Design your own forms',
     text: 'Teacher, staff, student, parent and access forms are yours to shape. Add any field the school needs, from a CNIC to a document upload, and it appears everywhere that person is added.',
     points: ['Text, numbers, dates, choices and document uploads', 'Sections and help text', 'Required or optional, with limits', 'One place for the principal or admin'],
@@ -108,9 +124,9 @@ const SPECIALS: Special[] = [
     },
   },
   {
-    key: 'gps', icon: MapPin, title: 'GPS staff attendance',
-    text: 'Teachers and staff check in from their phone. The school’s campus area is drawn once; check-ins outside it are flagged for the office to review.',
-    points: ['One-tap check-in and check-out', 'Location checked against the campus geofence', 'Flagged check-ins go to a review queue', 'Monthly attendance feeds payroll'],
+    key: 'gps', icon: Fingerprint, title: 'Fingerprint, face and GPS attendance: no proxy',
+    text: 'Teachers check in on their own approved phone with a fingerprint or a face scan, and only from inside the school. A friend cannot mark attendance for them, and a check-in from the wrong place is flagged.',
+    points: ['Fingerprint or face check, done on the phone itself', 'Each teacher’s phone is approved by the school first', 'Check-in is confirmed against the campus area', 'Flagged check-ins go to a review queue; monthly attendance feeds payroll'],
     visual: () => (
       <Frame label="Staff check-in">
         <div className="relative mx-auto flex h-36 items-center justify-center overflow-hidden rounded-lg bg-[#e8eef5] dark:bg-white/5">
@@ -118,7 +134,36 @@ const SPECIALS: Special[] = [
           <span className="absolute h-28 w-28 rounded-full border-2 border-dashed border-emerald-500/60" />
           <MapPin className="relative text-orange-600" size={30} />
         </div>
-        <div className="mt-3 flex items-center justify-between text-sm"><span className="font-semibold">Checked in 07:46</span><span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">Inside campus</span></div>
+        <div className="mt-3 flex items-center justify-between gap-2 text-sm"><span className="inline-flex items-center gap-1.5 font-semibold"><Fingerprint size={16} className="text-emerald-600" /> Verified · 07:46</span><span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">Inside campus</span></div>
+        <div className="mt-2 flex items-center justify-between gap-2 text-sm"><span className="text-slate-500">A friend’s phone</span><span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">Not recognised</span></div>
+      </Frame>
+    ),
+  },
+  {
+    key: 'performance', icon: TrendingUp, title: 'See how every student and teacher is doing',
+    text: 'One score for each person, made from what the school already records. Look at today, this week, a month or any dates you choose, then open anyone for the trend.',
+    points: ['Students: attendance, homework and exam results', 'Teachers: classes held, own attendance, attendance marking, grading and their students’ results', 'Filter by class, section or campus, and by any period', 'Sorted so the people who need support come first'],
+    visual: () => (
+      <Frame label="Performance · Last 30 days">
+        {[['Ayaan Khan', 92, 'bg-emerald-500'], ['Hira Malik', 74, 'bg-sky-500'], ['Bilal Raza', 58, 'bg-amber-500'], ['Zara Ahmed', 31, 'bg-rose-500']].map(([name, v, bar]) => (
+          <div key={name as string} className="mb-2.5 flex items-center gap-3 text-sm last:mb-0">
+            <span className="w-24 shrink-0 truncate font-semibold">{name}</span>
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"><motion.span initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} className={`block h-full rounded-full ${bar}`} /></span>
+            <span className="w-8 text-right tabular-nums text-slate-600 dark:text-slate-300">{v}</span>
+          </div>
+        ))}
+      </Frame>
+    ),
+  },
+  {
+    key: 'audit', icon: History, title: 'Every change is on record',
+    text: 'See who changed what and when, in plain words and not codes. Risky actions such as deleted records, password resets, voided fees and salary changes stand out for the principal.',
+    points: ['Plain entries: “Voided a fee payment”, “Reset a password”', 'Red and amber flags for the actions that could cause harm', 'Failed sign-ins and new devices are easy to spot', 'Filter by day, week or month, by campus or by person'],
+    visual: () => (
+      <Frame label="Activity monitor">
+        {[['bg-rose-500', 'Voided a fee payment', 'Accounts · 10:42'], ['bg-amber-500', 'Changed a salary', 'Administrator · 09:15'], ['bg-amber-500', 'Entered or changed marks', 'Teacher · Yesterday'], ['bg-sky-500', 'New sign-in (new device)', 'Parent · Yesterday']].map(([dot, t, who]) => (
+          <div key={t} className="mb-3 flex items-start gap-3 text-sm last:mb-0"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} /><span className="min-w-0"><span className="block font-semibold leading-snug">{t}</span><span className="block text-xs text-slate-500">{who}</span></span></div>
+        ))}
       </Frame>
     ),
   },
@@ -220,7 +265,7 @@ export function SpecialFeaturesSection() {
               <div>
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{s.title}</h3>
                 <p className="mt-3 leading-7 text-slate-600 dark:text-slate-300">{s.text}</p>
-                {s.clip && <a href="#tour" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold uppercase text-white shadow-glow hover:brightness-110"><PlayCircle size={16} /> See it in the main film</a>}
+                {s.clip && <a href="/#tour" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold uppercase text-white shadow-glow hover:brightness-110"><PlayCircle size={16} /> See it in the main film</a>}
                 <ul className="mt-4 space-y-2">{s.points.map((p) => <li key={p} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200"><Check size={16} className="mt-0.5 shrink-0 text-orange-500" /> {p}</li>)}</ul>
               </div>
               <div className="self-center">{s.visual()}</div>

@@ -25,6 +25,10 @@ export interface Plan {
   name: string;
   priceMonthly: string | null;
   priceAnnual: string | null;
+  /** What to pay today: the list price with any running discount taken off. */
+  priceMonthlyFinal: string | null;
+  priceAnnualFinal: string | null;
+  discount: { percent: number; label: string | null; endsAt: string | null } | null;
   currency: string;
   maxCampuses: number | null;
   maxStudents: number | null;
@@ -112,5 +116,8 @@ export const FEATURE_BY_SEGMENT: Record<string, PlanFeature> = {
   'my-attendance': 'gps_attendance',
 };
 
-export const priceOf = (p: Plan, cycle: 'monthly' | 'annual') => (cycle === 'annual' ? p.priceAnnual : p.priceMonthly);
+/** What the school pays today (the discount, if one is running, is already taken off). */
+export const priceOf = (p: Plan, cycle: 'monthly' | 'annual') => (cycle === 'annual' ? p.priceAnnualFinal : p.priceMonthlyFinal);
+/** The price before any discount. */
+export const listPriceOf = (p: Plan, cycle: 'monthly' | 'annual') => (cycle === 'annual' ? p.priceAnnual : p.priceMonthly);
 export const formatMoney = (amount: string | number | null, currency: string) => (amount === null ? '—' : `${currency} ${Number(amount).toLocaleString(undefined, { maximumFractionDigits: 0 })}`);

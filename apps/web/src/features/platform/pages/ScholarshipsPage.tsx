@@ -1,4 +1,4 @@
-import { Award, GripVertical, Trophy, Building2, CalendarClock, Check, ClipboardList, FileText, GraduationCap, HandCoins, HandHeart, Landmark, LayoutDashboard, Mail, Pencil, Plus, Save, Send, Users, X } from 'lucide-react';
+import { Award, GripVertical, Image as ImageIcon, Trophy, Building2, CalendarClock, Check, ClipboardList, FileText, GraduationCap, HandCoins, HandHeart, Landmark, LayoutDashboard, Mail, Pencil, Plus, Save, Send, Users, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
@@ -11,8 +11,13 @@ import { formatDate } from '@/lib/format';
 import { useAction } from '@/lib/hooks/useAction';
 import { errorMessage } from '@/lib/errors';
 import { onSubmit } from '@/lib/forms';
+import { ApplicationForms, OpenApplications, StudentPool } from '@/features/platform/scholarships/ApplicationsTabs';
+import { ProgramPoster } from '@/features/platform/scholarships/ProgramPoster';
+import { ScreeningTab } from '@/features/platform/scholarships/ScreeningTab';
+import { HistoryTab, SponsorLedger } from '@/features/platform/scholarships/SponsorsHistoryTabs';
+import type { LedgerSponsor } from '@/features/sponsorship/openScholarships';
 
-type Tab = 'overview' | 'opportunities' | 'programs' | 'requests' | 'candidates' | 'children' | 'schools' | 'form';
+type Tab = 'overview' | 'opportunities' | 'programs' | 'applications' | 'pool' | 'apply-forms' | 'tests' | 'sponsors' | 'history' | 'requests' | 'candidates' | 'children' | 'schools' | 'form';
 const K = (name: string) => ['sponsorship', name] as const;
 const ALL = [['sponsorship']] as const;
 const STATUS_TONE: Record<ProgramStatus, Tone> = { draft: 'slate', recruiting: 'amber', live: 'emerald', closed: 'rose' };
@@ -127,7 +132,7 @@ function PrizeEditor({ prizes, onChange }: { prizes: Prize[]; onChange: (p: Priz
 }
 
 function ProgramModal({ program, sponsors, onClose }: { program: Program | null; sponsors: Sponsor[]; onClose: () => void }) {
-  const [f, setF] = useState<ProgramInput>({ kind: program?.kind ?? 'scholarship', prizes: program?.prizes ?? [], title: program?.title ?? '', sponsorId: program?.sponsorId ?? '', description: program?.description ?? '', criteria: program?.criteria ?? '', awardAmount: program?.awardAmount ?? null, budget: program?.budget ?? null, slots: program?.slots ?? 0, deadline: program?.deadline?.slice(0, 10) ?? '', status: program?.status ?? 'draft', targetLevels: program?.targetLevels ?? [], period: program?.period ?? 'yearly', currentPeriod: program?.currentPeriod ?? '', continuesToUndergrad: program?.continuesToUndergrad ?? false, minAverage: program?.minAverage ?? 70, minAttendance: program?.minAttendance ?? 85, needRequired: program?.needRequired ?? true });
+  const [f, setF] = useState<ProgramInput>({ kind: program?.kind ?? 'scholarship', prizes: program?.prizes ?? [], title: program?.title ?? '', sponsorId: program?.sponsorId ?? '', description: program?.description ?? '', criteria: program?.criteria ?? '', awardAmount: program?.awardAmount ?? null, budget: program?.budget ?? null, slots: program?.slots ?? 0, deadline: program?.deadline?.slice(0, 10) ?? '', status: program?.status ?? 'draft', targetLevels: program?.targetLevels ?? [], period: program?.period ?? 'yearly', currentPeriod: program?.currentPeriod ?? '', continuesToUndergrad: program?.continuesToUndergrad ?? false, minAverage: program?.minAverage ?? 70, minAttendance: program?.minAttendance ?? 85, needRequired: program?.needRequired ?? true, isPublic: program?.isPublic ?? false, maxPerSchool: program?.maxPerSchool ?? 10, testTotalMarks: program?.testTotalMarks ?? 100 });
   const save = useAction(() => svc.saveProgram(program?.id ?? null, { ...f, sponsorId: f.sponsorId || null, deadline: f.deadline || null, currentPeriod: f.currentPeriod?.trim() || null }), { success: 'Program saved', invalidate: [...ALL], onDone: onClose });
   const num = (v: string) => (v === '' ? null : Number(v));
   return (
@@ -146,6 +151,12 @@ function ProgramModal({ program, sponsors, onClose }: { program: Program | null;
         <Field label="Total budget (PKR)"><Input type="number" min={0} value={f.budget ?? ''} onChange={(e) => setF({ ...f, budget: num(e.target.value) })} /></Field>
         <Field label="Number of students it can fund"><Input type="number" min={0} value={f.slots ?? 0} onChange={(e) => setF({ ...f, slots: Number(e.target.value) || 0 })} /></Field></>}
         <Field label="Apply by"><Input type="date" value={f.deadline ?? ''} onChange={(e) => setF({ ...f, deadline: e.target.value })} /></Field>
+        <div className="space-y-3 rounded-xl border border-emerald-300/60 bg-emerald-500/5 p-4 sm:col-span-2 dark:border-emerald-400/20">
+          <label className="flex items-center gap-2 text-base font-semibold"><input type="checkbox" className="h-4 w-4" checked={!!f.isPublic} onChange={(e) => setF({ ...f, isPublic: e.target.checked })} /> Open to every school (shown on the public Scholarships page)</label>
+          <p className="text-xs text-slate-500">Any school in Pakistan, registered with us or not, can apply once the status is “looking for schools” or “running”. Design its application form under “Application forms”.</p>
+          {f.isPublic && <Field label="Screening test is marked out of"><Input type="number" min={1} max={1000} value={f.testTotalMarks ?? 100} onChange={(e) => setF({ ...f, testTotalMarks: Math.max(1, Number(e.target.value) || 100) })} /></Field>}
+          {f.isPublic && <Field label="Most students one school may put forward"><Input type="number" min={1} max={200} value={f.maxPerSchool ?? 10} onChange={(e) => setF({ ...f, maxPerSchool: Math.max(1, Number(e.target.value) || 1) })} /></Field>}
+        </div>
         {f.kind !== 'prize' && <div className="space-y-3 rounded-xl border border-slate-200 p-4 sm:col-span-2 dark:border-white/10">
           <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Who it is for</p>
           <div>
@@ -174,7 +185,7 @@ function ProgramModal({ program, sponsors, onClose }: { program: Program | null;
 }
 
 function SponsorModal({ sponsor, onClose }: { sponsor: Sponsor | null; onClose: () => void }) {
-  const [f, setF] = useState<SponsorInput>({ name: sponsor?.name ?? '', kind: sponsor?.kind ?? 'company', contactName: sponsor?.contactName ?? '', email: sponsor?.email ?? '', phone: sponsor?.phone ?? '', notes: sponsor?.notes ?? '' });
+  const [f, setF] = useState<SponsorInput>({ name: sponsor?.name ?? '', kind: sponsor?.kind ?? 'company', contactName: sponsor?.contactName ?? '', email: sponsor?.email ?? '', phone: sponsor?.phone ?? '', notes: sponsor?.notes ?? '', websiteUrl: sponsor?.websiteUrl ?? '', tagline: sponsor?.tagline ?? '', showOnSite: sponsor?.showOnSite ?? true });
   const save = useAction(() => svc.saveSponsor(sponsor?.id ?? null, Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '')) as SponsorInput), { success: 'Sponsor saved', invalidate: [...ALL], onDone: onClose });
   return (
     <Modal open title={sponsor ? 'Edit sponsor' : 'New sponsor'} onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" form="sponsor-form" loading={save.isPending}>Save</Button></>}>
@@ -184,6 +195,9 @@ function SponsorModal({ sponsor, onClose }: { sponsor: Sponsor | null; onClose: 
         <Field label="Contact person"><Input value={f.contactName ?? ''} onChange={(e) => setF({ ...f, contactName: e.target.value })} /></Field>
         <Field label="Email"><Input type="email" value={f.email ?? ''} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
         <Field label="Phone"><Input value={f.phone ?? ''} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
+        <Field label="Website" hint="https://…"><Input value={f.websiteUrl ?? ''} onChange={(e) => setF({ ...f, websiteUrl: e.target.value })} /></Field>
+        <Field label="One line about them" hint="Shown under the logo on the public wall"><Input maxLength={160} value={f.tagline ?? ''} onChange={(e) => setF({ ...f, tagline: e.target.value })} /></Field>
+        <label className="flex items-center gap-2 text-base font-semibold sm:col-span-2"><input type="checkbox" className="h-4 w-4" checked={f.showOnSite !== false} onChange={(e) => setF({ ...f, showOnSite: e.target.checked })} /> Show on the public sponsors wall</label>
         <div className="sm:col-span-2"><Field label="Notes"><TextArea value={f.notes ?? ''} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field></div>
       </form>
     </Modal>
@@ -195,12 +209,13 @@ function Programs() {
   const sponsors = useQuery({ queryKey: K('sponsors'), queryFn: svc.sponsors });
   const [prog, setProg] = useState<Program | 'new' | null>(null);
   const [spon, setSpon] = useState<Sponsor | 'new' | null>(null);
+  const [poster, setPoster] = useState<Program | null>(null);
   return (
     <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
       <Card title="Scholarship programs" icon={Award} tone="emerald" padded={false} actions={<Button icon={Plus} onClick={() => setProg('new')}>New program</Button>}>
         {programs.data?.length === 0 && <EmptyState icon={Award} title="No programs yet" tone="emerald">A program is one scholarship: its sponsor, the amount per student, how many students and who can receive it.</EmptyState>}
         <ul className="divide-y divide-slate-200/70 dark:divide-white/5">{programs.data?.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-4"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-slate-900 dark:text-white">{p.title}</span><Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge></div><div className="text-sm text-slate-500">{p.sponsor?.name ?? 'Funded by us'} · {p.awardAmount ? `${pkr(p.awardAmount, p.currency)} each` : 'amount not set'} · {p.students}/{p.slots || '∞'} students · {p.targetLevels.length ? `class ${p.targetLevels.join(', ')}${p.continuesToUndergrad ? ' + undergrad' : ''}` : 'every class'} · {p.period === 'semester' ? 'each semester' : 'each year'}{p.currentPeriod ? ` (${p.currentPeriod})` : ''} · {p.offersSent} offers, {p.offersAnswered} answered</div></div><IconButton icon={Pencil} label="Edit program" onClick={() => setProg(p)} /></li>
+          <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-4"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-slate-900 dark:text-white">{p.title}</span><Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge></div><div className="text-sm text-slate-500">{p.sponsor?.name ?? 'Funded by us'} · {p.awardAmount ? `${pkr(p.awardAmount, p.currency)} each` : 'amount not set'} · {p.students}/{p.slots || '∞'} students · {p.targetLevels.length ? `class ${p.targetLevels.join(', ')}${p.continuesToUndergrad ? ' + undergrad' : ''}` : 'every class'} · {p.period === 'semester' ? 'each semester' : 'each year'}{p.currentPeriod ? ` (${p.currentPeriod})` : ''} · {p.offersSent} offers, {p.offersAnswered} answered</div></div><div className="flex shrink-0 items-center gap-1"><Button variant="ghost" icon={ImageIcon} onClick={() => setPoster(p)}>Poster</Button><IconButton icon={Pencil} label="Edit program" onClick={() => setProg(p)} /></div></li>
         ))}</ul>
       </Card>
       <Card title="Other sponsors (optional)" icon={Users} tone="primary" padded={false} actions={<Button variant="secondary" icon={Plus} onClick={() => setSpon('new')}>Add</Button>}>
@@ -208,6 +223,7 @@ function Programs() {
         <ul className="divide-y divide-slate-200/70 dark:divide-white/5">{sponsors.data?.map((s) => <li key={s.id} className="flex items-center gap-3 px-5 py-3"><div className="min-w-0 flex-1"><div className="font-semibold text-slate-900 dark:text-white">{s.name} <Badge tone="slate">{s.kind}</Badge></div><div className="text-xs text-slate-500">{[s.contactName, s.email, s.phone].filter(Boolean).join(' · ') || 'No contact details'} · {s._count.programs} program(s)</div></div><IconButton icon={Pencil} label="Edit sponsor" onClick={() => setSpon(s)} /></li>)}</ul>
       </Card>
       {prog && <ProgramModal program={prog === 'new' ? null : prog} sponsors={sponsors.data ?? []} onClose={() => setProg(null)} />}
+      {poster && <ProgramPoster program={poster} onClose={() => setPoster(null)} />}
       {spon && <SponsorModal sponsor={spon === 'new' ? null : spon} onClose={() => setSpon(null)} />}
     </div>
   );
@@ -389,10 +405,20 @@ function RequestForm() {
 }
 
 /** Owner console: sponsorship and scholarships, from the chance (an event) to the child who receives it. */
+function SponsorsTab() {
+  const [spon, setSpon] = useState<LedgerSponsor | 'new' | null>(null);
+  return (
+    <>
+      <SponsorLedger onNew={() => setSpon('new')} onEdit={setSpon} />
+      {spon && <SponsorModal sponsor={spon === 'new' ? null : ({ ...spon, _count: { programs: spon.programs } } as Sponsor)} onClose={() => setSpon(null)} />}
+    </>
+  );
+}
+
 export function ScholarshipsPage() {
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') as Tab | null) ?? 'overview';
-  const tabs: { id: Tab; label: string; icon: typeof Award }[] = [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }, { id: 'opportunities', label: 'Opportunities', icon: CalendarClock }, { id: 'programs', label: 'Programs & sponsors', icon: Award }, { id: 'requests', label: 'Offers & requests', icon: ClipboardList }, { id: 'candidates', label: 'Candidates', icon: Users }, { id: 'children', label: 'Children', icon: GraduationCap }, { id: 'schools', label: 'Schools', icon: Building2 }, { id: 'form', label: 'Request form', icon: FileText }];
+  const tabs: { id: Tab; label: string; icon: typeof Award }[] = [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }, { id: 'opportunities', label: 'Opportunities', icon: CalendarClock }, { id: 'programs', label: 'Programs', icon: Award }, { id: 'applications', label: 'Applications', icon: ClipboardList }, { id: 'pool', label: 'Student pool', icon: Users }, { id: 'apply-forms', label: 'Application forms', icon: FileText }, { id: 'tests', label: 'Screening test', icon: GraduationCap }, { id: 'sponsors', label: 'Sponsors & gifts', icon: HandCoins }, { id: 'history', label: 'History', icon: CalendarClock }, { id: 'requests', label: 'Offers & requests', icon: ClipboardList }, { id: 'candidates', label: 'Candidates', icon: Users }, { id: 'children', label: 'Children', icon: GraduationCap }, { id: 'schools', label: 'Schools', icon: Building2 }, { id: 'form', label: 'Request form', icon: FileText }];
   return (
     <div>
       <PageHeader title="Scholarships & sponsorship" sub="Offer support to schools, and follow it to the child" icon={HandHeart} tone="emerald" />
@@ -400,6 +426,12 @@ export function ScholarshipsPage() {
       {tab === 'overview' && <Overview />}
       {tab === 'opportunities' && <Opportunities />}
       {tab === 'programs' && <Programs />}
+      {tab === 'applications' && <OpenApplications />}
+      {tab === 'pool' && <StudentPool />}
+      {tab === 'apply-forms' && <ApplicationForms />}
+      {tab === 'tests' && <ScreeningTab />}
+      {tab === 'sponsors' && <SponsorsTab />}
+      {tab === 'history' && <HistoryTab />}
       {tab === 'requests' && <Requests />}
       {tab === 'candidates' && <Candidates />}
       {tab === 'children' && <Children />}

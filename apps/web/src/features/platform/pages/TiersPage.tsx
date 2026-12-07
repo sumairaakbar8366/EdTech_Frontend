@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Button, ConfirmDialog, EmptyState, PageHeader, SearchInput, Spinner } from '@/components/ui';
 import { TierCard } from '@/features/platform/components/TierCard';
 import { TierFormModal } from '@/features/platform/components/TierFormModal';
+import { TrialLengthCard } from '@/features/platform/components/TrialLengthCard';
 import { TIERS_KEY, useTiers } from '@/features/platform/hooks/usePlatform';
 import { platformService } from '@/features/platform/services/platformService';
 import type { Tier, TierFilter } from '@/features/platform/types/platform.types';
@@ -29,11 +30,12 @@ export function TiersPage() {
     <div>
       <PageHeader
         title="Subscription Plans"
-        sub="Set and change each plan's price, limits and features. Every new school starts with a 1-month full-featured trial."
+        sub="Set each plan's price, discount, limits and features, and how long the free trial lasts."
         icon={Crown}
         tone="magenta"
         actions={<Button icon={Plus} onClick={() => setEditing('new')}>Add plan</Button>}
       />
+      <TrialLengthCard />
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="w-full sm:w-72"><SearchInput value={q} onChange={setQ} placeholder="Search plans…" label="Search plans" /></div>
         <div role="radiogroup" aria-label="Status" className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-white/5">

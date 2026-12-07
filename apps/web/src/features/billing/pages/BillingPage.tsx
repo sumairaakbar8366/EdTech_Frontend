@@ -1,9 +1,10 @@
+import { untilLabel } from '@/lib/discount';
 import { useQuery } from '@tanstack/react-query';
 import { Check, CheckCircle2, Copy, CreditCard, Landmark, Lock, Send, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alert, Badge, Button, Card, DataTable, Field, Input, Modal, PageHeader, Spinner, TextArea, type Column } from '@/components/ui';
-import { billingService, formatMoney, methodText, priceOf, useBillingAction, useBillingOverview, type BillingOverview, type Plan, type SubscriptionPayment } from '@/features/billing/billing';
+import { billingService, formatMoney, methodText, listPriceOf, priceOf, useBillingAction, useBillingOverview, type BillingOverview, type Plan, type SubscriptionPayment } from '@/features/billing/billing';
 import { DomainAddon } from '@/features/billing/components/DomainAddon';
 import { errorMessage } from '@/lib/errors';
 import { onSubmit } from '@/lib/forms';
@@ -68,6 +69,7 @@ function PayModal({ plan, cycle, bank, onClose }: { plan: Plan | null; cycle: 'm
         <div className="rounded-xl bg-slate-50 p-4 dark:bg-white/3">
           <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Amount</p>
           <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">{formatMoney(price, 'PKR')} <span className="text-base font-medium text-slate-500">/ {cycle === 'annual' ? 'year' : 'month'}</span></p>
+          {plan.discount && <p className="mt-1 text-sm text-emerald-700"><span className="text-slate-400 line-through">{formatMoney(listPriceOf(plan, cycle), 'PKR')}</span> · {plan.discount.percent}% off{plan.discount.label ? ` · ${plan.discount.label}` : ''}</p>}
           {!price && <Alert tone="info">The price for this plan is shared on request; please contact us.</Alert>}
         </div>
         {bank && (
@@ -179,7 +181,9 @@ export function BillingPage() {
               {popular && <span className="absolute -top-3 left-6 rounded-full bg-orange-500 px-3 py-0.5 text-xs font-bold text-white">Most popular</span>}
               <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">{p.name}</h3>
               <p className="mt-1 text-sm text-slate-500">{p.maxCampuses === null ? 'Unlimited campuses' : `Up to ${p.maxCampuses} campus${p.maxCampuses === 1 ? '' : 'es'}`} · {p.maxStudents === null ? 'unlimited students' : `${p.maxStudents.toLocaleString()} students`}</p>
-              <p className="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">{priceOf(p, cycle) ? formatMoney(priceOf(p, cycle), p.currency) : 'On request'}{priceOf(p, cycle) && <span className="text-sm font-medium text-slate-500"> / {cycle === 'annual' ? 'year' : 'month'}</span>}</p>
+              {p.discount && priceOf(p, cycle) && <p className="mt-3 flex items-center gap-2 text-sm"><span className="rounded-full bg-emerald-600 px-2.5 py-0.5 font-bold text-white">{p.discount.percent}% off{p.discount.label ? ` · ${p.discount.label}` : ''}</span><span className="text-slate-400 line-through">{formatMoney(listPriceOf(p, cycle), p.currency)}</span></p>}
+              <p className={`${p.discount ? 'mt-1' : 'mt-4'} text-3xl font-extrabold text-slate-900 dark:text-white`}>{priceOf(p, cycle) ? formatMoney(priceOf(p, cycle), p.currency) : 'On request'}{priceOf(p, cycle) && <span className="text-sm font-medium text-slate-500"> / {cycle === 'annual' ? 'year' : 'month'}</span>}</p>
+              {p.discount?.endsAt && <p className="text-xs text-slate-500">Offer {untilLabel(p.discount.endsAt)}</p>}
               <ul className="mt-5 flex-1 space-y-2 text-sm">
                 {features.map((f) => {
                   const inPlan = p.features.includes(f.key);

@@ -13,6 +13,7 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
   const { me } = useAuth();
   const toast = useToast();
   const [view, setView] = useState<View>('overview');
+  if (me?.scope === 'platform') return <OwnerAccountModal open={open} onClose={onClose} />;
   if (me?.scope !== 'school') return null;
   const u = me.user;
   const close = () => { setView('overview'); onClose(); };
@@ -54,6 +55,39 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
       )}
       {view === 'password' && <ChangePasswordForm onDone={() => { toast.success('Password changed. Other devices have been signed out.'); setView('overview'); }} />}
       {view !== 'overview' && <button onClick={() => setView('overview')} className="mt-4 text-sm font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">← Back</button>}
+    </Modal>
+  );
+}
+
+/** "My account" for an owner of the console: who they are, and their own password. */
+function OwnerAccountModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { me } = useAuth();
+  const toast = useToast();
+  const [view, setView] = useState<'overview' | 'password'>('overview');
+  if (me?.scope !== 'platform') return null;
+  const a = me.admin;
+  const close = () => { setView('overview'); onClose(); };
+  return (
+    <Modal open={open} title={view === 'password' ? 'Change password' : 'My account'} onClose={close}>
+      {view === 'overview' ? (
+        <dl className="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-white/10 dark:border-white/10">
+          <div className="px-4 py-3"><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Name</dt><dd>{a.name}</dd></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Sign-in email</dt><dd className="break-all">{a.email}</dd></div>
+            <span className="text-xs text-slate-500">Set by the main owner</span>
+          </div>
+          <div className="px-4 py-3"><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Role</dt><dd>{a.isPrimary ? 'Main owner' : a.label ?? 'Owner'}</dd></div>
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Password</dt><dd className="text-sm text-slate-500">Change it now, or use “Forgot password” on the sign-in page.</dd></div>
+            <Button variant="secondary" icon={KeyRound} onClick={() => setView('password')}>Change</Button>
+          </div>
+        </dl>
+      ) : (
+        <>
+          <ChangePasswordForm onDone={() => { toast.success('Password changed. Your other devices have been signed out.'); setView('overview'); }} />
+          <button onClick={() => setView('overview')} className="mt-4 text-sm font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">← Back</button>
+        </>
+      )}
     </Modal>
   );
 }

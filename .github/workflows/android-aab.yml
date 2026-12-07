@@ -1,0 +1,72 @@
+# Builds the signed Android App Bundle (.aab) that Google Play wants, on GitHub's servers.
+# Run it: GitHub -> Actions -> "Build Android AAB (Play Store)" -> Run workflow. The file appears under "Artifacts".
+#
+# One-time setup: add these four secrets under GitHub -> Settings -> Secrets and variables -> Actions
+#   ANDROID_KEYSTORE_BASE64    the upload keystore (.jks), as base64 text
+#   ANDROID_KEYSTORE_PASSWORD  the keystore password
+#   ANDROID_KEY_ALIAS          the key alias (for example: upload)
+#   ANDROID_KEY_PASSWORD       the key password
+# Keep a safe copy of the .jks and its passwords: Google asks for this same key on every update.
+name: Build Android AAB (Play Store)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Check the signing secrets are set
+        run: |
+          for v in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::The secret for $v is missing. Add the four ANDROID_* secrets first (see the top of this file)."; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      # Google rejects an upload whose versionCode is not higher than the last one, so each run gets a higher one.
+      - name: Set the version code
+        run: |
+          node -e "const fs=require('fs');const j=JSON.parse(fs.readFileSync('app.json','utf8'));j.expo.android=j.expo.android||{};j.expo.android.versionCode=Number(process.env.RUN_NUMBER)+100;fs.writeFileSync('app.json',JSON.stringify(j,null,2));console.log('versionCode',j.expo.android.versionCode)"
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+      - name: Create the native Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Put the upload keystore in place
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: Build the signed bundle
+        run: >
+          ./gradlew bundleRelease --no-daemon
+          -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks"
+          -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"
+          -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
+          -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+        working-directory: mobile/android
+      - name: Check it is signed with our key, not the debug key
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          keytool -printcert -jarfile "$AAB" | tee "$RUNNER_TEMP/cert.txt"
+          if grep -qi "Android Debug" "$RUNNER_TEMP/cert.txt"; then echo "::error::The bundle is signed with the debug key. Google Play will refuse it."; exit 1; fi
+          cp "$AAB" SkoolEdTech.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkoolEdTech-aab
+          path: mobile/SkoolEdTech.aab
+          retention-days: 30
