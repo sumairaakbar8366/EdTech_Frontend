@@ -25,7 +25,9 @@ jobs:
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
+      # Runs before the code is downloaded, so it must not use the "mobile" folder yet.
       - name: Check the signing secrets are set
+        working-directory: .
         run: |
           for v in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!v}" ]; then echo "::error::The secret for $v is missing. Add the four ANDROID_* secrets first (see the top of this file)."; exit 1; fi
