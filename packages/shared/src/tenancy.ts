@@ -11,6 +11,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'staging', 'test', 'demo-admin', 'root', 'system',
   'console', 'access', 'signup', 'sso', 'pay', 'welcome', 'logout', 'images', 'src', 'node_modules',
   'guide', 'tour', 'watch', 'media',
+  // Pages of the public site: a school cannot take their address.
+  'privacy', 'terms', 'refund', 'service-policy', 'features', 'security', 'plans', 'contact', 'security-alert', 'register', 'scholarship',
 ]);
 
 export function isValidSchoolSlug(slug: string): boolean {

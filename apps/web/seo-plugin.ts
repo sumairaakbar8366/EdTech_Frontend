@@ -22,7 +22,7 @@ interface SchoolSite {
 }
 interface Meta { title: string; description: string; url: string; image?: string; index: boolean; type?: string; jsonLd?: object[] }
 
-const SITE_PATHS = new Set(['login', 'access', 'signup', 'pay', 'sso', 'console']);
+const SITE_PATHS = new Set(['login', 'access', 'signup', 'pay', 'sso', 'console', 'security-alert', 'sponsor-report']);
 const CACHE_MS = 5 * 60_000;
 const HOME_TITLE = 'Skool EdTech: School Management Software in Pakistan | Free Trial';
 const HOME_DESCRIPTION =
@@ -53,7 +53,7 @@ export function seoPlugin(opts: { origin: string; api: string }): Plugin {
     const org = {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'ANet Cyber Solutions',
+      name: 'Skool EdTech',
       url: `${opts.origin}/`,
       ...(s?.contactEmail && { email: s.contactEmail }),
       ...(s?.phone && { telephone: s.phone }),
@@ -68,7 +68,7 @@ export function seoPlugin(opts: { origin: string; api: string }): Plugin {
       url: `${opts.origin}/`,
       description: HOME_DESCRIPTION,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR', description: 'Free trial with every feature' },
-      publisher: { '@type': 'Organization', name: 'ANet Cyber Solutions' },
+      publisher: { '@type': 'Organization', name: 'Skool EdTech' },
     };
     return { title: HOME_TITLE, description: HOME_DESCRIPTION, url: `${opts.origin}/`, index: true, jsonLd: [app, org] };
   };
@@ -105,6 +105,9 @@ export function seoPlugin(opts: { origin: string; api: string }): Plugin {
       return first === 'guide'
         ? { title: 'User guide: how to use Skool EdTech step by step', description: 'Set up your school on Skool EdTech: sign up with Google, add classes, terms, rooms and staff, design your admission form, publish fees, import from Excel and run admissions to enrollment.', url: `${opts.origin}/guide`, index: true }
         : { title: 'How Skool EdTech works: video walkthrough', description: 'Watch every step of running a school on Skool EdTech, from Google sign-up to admissions, fees, attendance and the parent portal.', url: `${opts.origin}/tour`, index: true };
+    }
+    if (first === 'scholarships') {
+      return { title: 'Scholarships for school students in Pakistan | Skool EdTech', description: 'Any school in Pakistan can put forward its best students for sponsored scholarships. See the open programs, how the screening test works, and the sponsors who make it possible.', url: `${opts.origin}${path}`, index: segs.length <= 2 };
     }
     if (SITE_PATHS.has(first)) return hidden(first === 'console' ? 'Skool EdTech Platform Console' : 'Sign in | Skool EdTech');
     if (isValidSchoolSlug(first)) {

@@ -28,7 +28,7 @@ export function BrandName({ tone = 'auto', className = '' }: { tone?: Tone; clas
   );
 }
 
-/** Mark + product name, with the parent company kept small underneath. */
+/** Mark + product name (with a small "powered by" line only when one is set). */
 export function BrandLockup({ tone = 'auto', size = 'md', poweredBy = true, className = '' }: { tone?: Tone; size?: Size; poweredBy?: boolean; className?: string }) {
   const sub = tone === 'dark' ? 'text-slate-400' : tone === 'auto' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-500';
   return (
@@ -36,7 +36,7 @@ export function BrandLockup({ tone = 'auto', size = 'md', poweredBy = true, clas
       <BrandMark tone={tone} size={size} />
       <span className="min-w-0">
         <BrandName tone={tone} className={`block ${NAME[size]}`} />
-        {poweredBy && <span className={`mt-1 block truncate text-[10px] font-medium leading-none ${sub}`}>{POWERED_BY}</span>}
+        {poweredBy && POWERED_BY && <span className={`mt-1 block truncate text-[10px] font-medium leading-none ${sub}`}>{POWERED_BY}</span>}
       </span>
     </span>
   );

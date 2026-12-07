@@ -175,8 +175,8 @@ export function HeroSection({ demoHref, onStartTrial }: { demoHref: string; onSt
       </motion.div>
 
       <motion.a
-        href="#features"
-        aria-label="Scroll to features"
+        href="#tour"
+        aria-label="Scroll to how it works"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, y: reduce ? 0 : [0, 8, 0] }}
         transition={{ delay: 2, y: { duration: 2, repeat: Infinity } }}

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { useForcedLightTheme } from '@/app/providers/ThemeProvider';
 import { BrandLockup } from '@/components/brand/BrandLogo';
-import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE, PRODUCT_NAME } from '@/config/brand';
+import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE, PRODUCT_NAME } from '@/config/brand';
 import { useSiteScale } from '@/features/marketing/hooks/useSiteScale';
 import { LEGAL_DOCS, LEGAL_EFFECTIVE, LEGAL_VERSION, type Clause, type LegalKind } from '@/features/marketing/pages/legal.content';
 
@@ -50,7 +50,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
         <Link to="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline print:hidden"><ArrowLeft size={15} /> Back to {PRODUCT_NAME}</Link>
 
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">{COMPANY_NAME}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">{PRODUCT_NAME}</p>
         <h1 className="mt-2 font-display text-4xl font-semibold text-slate-900 sm:text-5xl">{doc.title}</h1>
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-sm text-slate-500">
           <div className="flex gap-1.5"><dt className="font-semibold text-slate-600">Effective date:</dt><dd>{LEGAL_EFFECTIVE}</dd></div>
@@ -79,7 +79,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 
         <section className="mt-12 rounded-xl border border-slate-200 bg-slate-50 p-5">
           <h2 className="text-lg font-bold text-slate-900">Contact</h2>
-          <p className="mt-1 text-slate-700">{COMPANY_NAME}</p>
+          <p className="mt-1 text-slate-700">{PRODUCT_NAME}</p>
           <p className="text-slate-700">{COMPANY_ADDRESS}</p>
           <p className="text-slate-700">
             <a className="font-semibold text-primary-700 hover:underline" href={`tel:${COMPANY_PHONE.replace(/\s/g, '')}`}>{COMPANY_PHONE}</a>

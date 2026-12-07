@@ -1,4 +1,4 @@
-import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE, PRODUCT_NAME } from '@/config/brand';
+import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE, PRODUCT_NAME } from '@/config/brand';
 
 /** A numbered clause: plain text, or text followed by a lettered list. */
 export type Clause = string | { text: string; list: string[] };
@@ -9,7 +9,6 @@ export const LEGAL_EFFECTIVE = '26 November 2026';
 export const LEGAL_VERSION = '1.0';
 
 const P = PRODUCT_NAME;
-const C = COMPANY_NAME;
 const REACH = COMPANY_EMAIL ? `${COMPANY_EMAIL} or ${COMPANY_PHONE}` : COMPANY_PHONE;
 
 // ------------------------------------------------------------------------------------------------
@@ -18,7 +17,7 @@ const REACH = COMPANY_EMAIL ? `${COMPANY_EMAIL} or ${COMPANY_PHONE}` : COMPANY_P
 
 const TERMS: LegalDoc = {
   title: 'Terms and Conditions',
-  intro: `These Terms and Conditions govern access to and use of ${P}, a school management service operated by ${C}. Please read them carefully. The service is for approved schools and the people those schools authorise; use by anyone else is not permitted.`,
+  intro: `These Terms and Conditions govern access to and use of ${P}, a school management service. Please read them carefully. The service is for approved schools and the people those schools authorise; use by anyone else is not permitted.`,
   sections: [
     {
       title: 'Definitions and interpretation',
@@ -26,7 +25,7 @@ const TERMS: LegalDoc = {
         {
           text: 'In these Terms:',
           list: [
-            `“Company”, “we”, “us” and “our” mean ${C}, ${COMPANY_ADDRESS}.`,
+            `“Company”, “we”, “us” and “our” mean ${P}, ${COMPANY_ADDRESS}.`,
             `“Service” means the ${P} website, web application, mobile application, application programming interfaces and related services we provide.`,
             '“School” means the educational institution that has applied to use the Service and been approved by us.',
             '“Authorised User” means a person to whom a School has given an account, such as an administrator, principal, accountant, teacher, staff member, student or parent, acting within the role the School has given them.',
@@ -107,7 +106,7 @@ const TERMS: LegalDoc = {
     {
       title: 'Intellectual property',
       clauses: [
-        `The Service, including its software, design, text, graphics, logos and the names “${P}” and “${C}”, is owned by ${C} or its licensors and is protected by copyright and other laws. No right is given to you except the licence in this clause.`,
+        `The Service, including its software, design, text, graphics, logos and the name “${P}”, is owned by the Company or its licensors and is protected by copyright and other laws. No right is given to you except the licence in this clause.`,
         'Subject to these Terms and payment of any fees due, we grant the School and its Authorised Users a limited, non-exclusive, non-transferable, revocable licence to use the Service for the School’s internal educational and administrative purposes.',
         'If you give us feedback or suggestions, we may use them without restriction or payment. School Data remains the property of the School and is not transferred to us by these Terms.',
       ],
@@ -211,12 +210,12 @@ const TERMS: LegalDoc = {
 
 const PRIVACY: LegalDoc = {
   title: 'Privacy Policy',
-  intro: `This Privacy Policy explains what personal information ${P} collects, why, how it is protected, and the choices you have. ${P} is operated by ${C}.`,
+  intro: `This Privacy Policy explains what personal information ${P} collects, why, how it is protected, and the choices you have.`,
   sections: [
     {
       title: 'Who we are and our role',
       clauses: [
-        `${C} (“we”, “us”) operates ${P}. Our address is ${COMPANY_ADDRESS}.`,
+        `${P} (“we”, “us”) is a school management service. Our address is ${COMPANY_ADDRESS}.`,
         'For information about Schools and their owners that we use to register, verify, bill and secure the Service, we decide how and why it is used. For School Data (the records a School keeps about its students, parents and staff), the School decides how it is used and we process it on the School’s behalf to provide the Service.',
         'If you are a student, parent or staff member, your School is your first point of contact for your information.',
       ],
@@ -342,7 +341,7 @@ const PRIVACY: LegalDoc = {
     {
       title: 'Contact us',
       clauses: [
-        `${C}, ${COMPANY_ADDRESS}. ${COMPANY_EMAIL ? `Email: ${COMPANY_EMAIL}. ` : ''}Phone: ${COMPANY_PHONE}.`,
+        `${P}, ${COMPANY_ADDRESS}. ${COMPANY_EMAIL ? `Email: ${COMPANY_EMAIL}. ` : ''}Phone: ${COMPANY_PHONE}.`,
       ],
     },
   ],
@@ -354,7 +353,7 @@ const PRIVACY: LegalDoc = {
 
 const REFUND: LegalDoc = {
   title: 'Refund and Cancellation Policy',
-  intro: `This policy explains how cancellations and refunds work for the Plans and add-ons that a School buys from ${C} for ${P}.`,
+  intro: `This policy explains how cancellations and refunds work for the Plans and add-ons that a School buys for ${P}.`,
   sections: [
     {
       title: 'Try before you pay',

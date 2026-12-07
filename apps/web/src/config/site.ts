@@ -16,7 +16,7 @@ export function isMainDomain(hostname = window.location.hostname): boolean {
 }
 
 /** First path segments that belong to the public site, never a school. */
-const SITE_PATHS = new Set(['', 'login', 'register', 'scholarship', 'access', 'signup', 'pay', 'sso', 'guide', 'tour', 'watch', 'privacy', 'terms', 'refund', 'service-policy']);
+const SITE_PATHS = new Set(['', 'login', 'register', 'scholarship', 'access', 'signup', 'pay', 'sso', 'guide', 'tour', 'watch', 'privacy', 'terms', 'refund', 'service-policy', 'features', 'security', 'plans', 'help', 'contact', 'security-alert', 'scholarships', 'sponsor-report']);
 
 export type AppLocation =
   | { app: 'site' }

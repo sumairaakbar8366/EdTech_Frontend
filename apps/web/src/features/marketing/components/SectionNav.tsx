@@ -1,10 +1,11 @@
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { SECTIONS } from '@/features/marketing/content/landing.content';
+import { SECTIONS as DEFAULT_SECTIONS } from '@/features/marketing/content/landing.content';
 
 /** Slide-style dots on the right edge: shows which section is on screen and jumps between them. */
-export function SectionNav() {
-  const [active, setActive] = useState<string>(SECTIONS[0].id);
+export function SectionNav({ sections = DEFAULT_SECTIONS }: { sections?: readonly { id: string; label: string }[] }) {
+  const SECTIONS = sections;
+  const [active, setActive] = useState<string>(SECTIONS[0]!.id);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {

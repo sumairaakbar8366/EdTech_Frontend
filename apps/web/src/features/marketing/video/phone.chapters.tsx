@@ -155,7 +155,7 @@ function ScanRing({ kind, t, ok, start = 900, end = 3000 }: { kind: PhoneKind; t
   );
 }
 
-function BiometricScreen({ kind, w, t }: ScreenProps) {
+export function BiometricScreen({ kind, w, t }: ScreenProps) {
   const done = easeOut((t - 3000) / 450);
   return (
     <Canvas kind={kind} w={w} bg="#f8fafc">

@@ -2,7 +2,7 @@ import { ArrowUp, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BrandLockup } from '@/components/brand/BrandLogo';
-import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE } from '@/config/brand';
+import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE, SPONSOR_NAME, SPONSOR_URL } from '@/config/brand';
 import { platformOrigin } from '@/config/site';
 import { SocialLinks } from '@/features/website/components/SocialLinks';
 import type { SiteSettings } from '@/features/website/siteService';
@@ -62,23 +62,23 @@ export function LandingFooter({ site, demoHref, onFindSchool }: { site: SiteSett
         </div>
 
         <Column title="Product">
-          <li><a className={linkCls} href="#tour">How it works</a></li>
-          <li><a className={linkCls} href="#features">Features</a></li>
-          <li><a className={linkCls} href="#modules">Modules</a></li>
-          <li><a className={linkCls} href="#plans">Plans &amp; pricing</a></li>
-          <li><a className={linkCls} href="#videos">Video guides</a></li>
+          <li><Link className={linkCls} to="/#tour">How it works</Link></li>
+          <li><Link className={linkCls} to="/features">Features</Link></li>
+          <li><Link className={linkCls} to="/security">Security</Link></li>
+          <li><Link className={linkCls} to="/plans">Plans &amp; pricing</Link></li>
+          <li><Link className={linkCls} to="/scholarships">Scholarships</Link></li>
+          <li><Link className={linkCls} to="/#app">Mobile app</Link></li>
+          <li><Link className={linkCls} to="/help">Help &amp; videos</Link></li>
           <li><Link className={linkCls} to="/guide">User guide</Link></li>
-          <li><a className={linkCls} href="#app">Mobile app</a></li>
-          <li><a className={linkCls} href="/install.html">Get the app</a></li>
         </Column>
 
         <Column title="Company">
           <li><Link className={linkCls} to="/register">Register your school</Link></li>
           <li><Link className={linkCls} to="/login">Sign in</Link></li>
           <li><button type="button" className={`${linkCls} text-left`} onClick={onFindSchool}>Find your school</button></li>
-          <li><Link className={linkCls} to="/scholarship">Scholarships</Link></li>
+          <li><Link className={linkCls} to="/contact">Contact us</Link></li>
           <li><a className={linkCls} href={demoHref}>Request a demo</a></li>
-          <li><a className={linkCls} href="#contact">Contact us</a></li>
+          <li><a className={linkCls} href="/install.html">Get the Android app</a></li>
           <li><a className={linkCls} href={platformOrigin()}>Platform console</a></li>
         </Column>
 
@@ -105,7 +105,7 @@ export function LandingFooter({ site, demoHref, onFindSchool }: { site: SiteSett
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 pl-5 pr-16 py-4 text-xs text-[#8c9aac] sm:px-8 md:flex-row md:items-center md:justify-between md:pr-20">
-          <p>© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved. · Powered by <a href={SPONSOR_URL} target="_blank" rel="noopener" className="font-medium text-[#c9d3df] hover:text-white">{SPONSOR_NAME}</a></p>
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             <li><Link to="/privacy" className="hover:text-white">Privacy Policy</Link></li>
             <li><Link to="/terms" className="hover:text-white">Terms &amp; Conditions</Link></li>

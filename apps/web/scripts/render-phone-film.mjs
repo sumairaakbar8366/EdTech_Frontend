@@ -6,13 +6,13 @@
 import { spawn } from 'node:child_process';
 
 const [, , out = 'Skool-EdTech-Mobile-App.mp4', ffmpeg = 'ffmpeg', music = 'skool-edtech-theme.wav'] = process.argv;
-const { SITE = 'http://localhost:5173', PW = 'playwright-core', EXE, FPS = '24' } = process.env;
+const { SITE = 'http://localhost:5173', PW = 'playwright-core', EXE, FPS = '24', VIDEO = 'phone-app' } = process.env;
 const fps = Number(FPS);
 const { chromium } = await import(PW);
 
 const browser = await chromium.launch({ executablePath: EXE, args: ['--no-sandbox', '--host-resolver-rules=MAP skooledtech.com 127.0.0.1'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-await page.goto(`${SITE}/watch/phone-app?at=0`, { waitUntil: 'load' });
+await page.goto(`${SITE}/watch/${VIDEO}?at=0`, { waitUntil: 'load' });
 await page.waitForFunction(() => typeof window.__timeline !== 'undefined', null, { timeout: 30000 });
 await page.evaluate(() => document.fonts.ready);
 const total = await page.evaluate(() => window.__timeline.reduce((m, s) => Math.max(m, s.start + s.d), 0));

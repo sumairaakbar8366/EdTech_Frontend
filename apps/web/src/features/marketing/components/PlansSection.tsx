@@ -11,6 +11,8 @@ interface PublicPlan {
   code: string;
   name: string;
   priceMonthly: string | null;
+  priceMonthlyFinal?: string | null;
+  discount?: { percent: number; label: string | null; endsAt: string | null } | null;
   currency: string;
   maxCampuses: number | null;
   maxStudents: number | null;
@@ -33,7 +35,8 @@ function planHighlights(plan: PublicPlan, previous: PublicPlan | undefined): str
   return added.length ? [`Everything in ${previous.name}, plus:`, ...added] : [`Everything in ${previous.name}`];
 }
 
-const price = (p: PublicPlan) => (p.priceMonthly === null ? null : `${p.currency} ${Number(p.priceMonthly).toLocaleString(undefined, { maximumFractionDigits: 0 })}`);
+const fmt = (p: PublicPlan, v: string) => `${p.currency} ${Number(v).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+const price = (p: PublicPlan) => (p.priceMonthly === null ? null : fmt(p, p.priceMonthlyFinal ?? p.priceMonthly));
 
 const limit = (n: number | null, unit: string) => (n === null ? `Unlimited ${unit}` : `Up to ${n.toLocaleString()} ${unit}`);
 
@@ -61,6 +64,7 @@ export function PlansSection({ demoHref, onStartTrial }: { demoHref: string; onS
                   {featured && <span className="absolute -top-3 left-5 border-l-2 border-orange-500 bg-brand px-2 py-0.5 text-xs font-semibold text-slate-950">Most popular</span>}
                   <IconTile icon={Icon} tone={featured ? 'primary' : 'slate'} />
                   <div className="mt-3 font-display text-xl font-semibold text-slate-900 dark:text-white">{t.name}</div>
+                  {t.discount && t.priceMonthly && <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">{t.discount.percent}% off{t.discount.label ? ` · ${t.discount.label}` : ''}</span><span className="text-slate-400 line-through">{fmt(t, t.priceMonthly)}</span></div>}
                   <div className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{price(t) ?? 'Price on request'}{price(t) && <span className="text-sm font-medium text-slate-500"> / month</span>}</div>
                   <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
                     {[limit(t.maxCampuses, t.maxCampuses === 1 ? 'campus' : 'campuses'), limit(t.maxStudents, 'students'), limit(t.maxStaff, 'staff'), ...planHighlights(t, plans[i - 1])].map((line, lineIndex) => (
