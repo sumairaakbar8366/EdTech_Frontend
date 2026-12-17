@@ -209,9 +209,26 @@ export async function download(path: string, fileName: string): Promise<void> {
 }
 
 /** `identifier`: the User ID on a school's site, the email on the platform console. */
+/** The password was right, but an emailed code is needed first (administrators on a new device). */
+export interface DeviceChallenge { verificationId: string; email: string }
+export class DeviceCodeRequired extends Error {
+  constructor(readonly challenge: DeviceChallenge) {
+    super('A sign-in code was sent to your email.');
+  }
+}
+
 export async function login(identifier: string, password: string, remember = false): Promise<void> {
   await exclusive(async () => {
-    const tokens = await api<TokenResponse>('/auth/login', { method: 'POST', body: { identifier, password, remember } });
+    const tokens = await api<TokenResponse | { twoFactor: DeviceChallenge }>('/auth/login', { method: 'POST', body: { identifier, password, remember } });
+    if ('twoFactor' in tokens) throw new DeviceCodeRequired(tokens.twoFactor);
+    setAccessToken(tokens.accessToken);
+  });
+}
+
+/** Finishes a sign-in with the code emailed after the password; this browser is then trusted for 30 days. */
+export async function completeDeviceCode(verificationId: string, code: string): Promise<void> {
+  await exclusive(async () => {
+    const tokens = await api<TokenResponse>('/auth/device-code', { method: 'POST', body: { verificationId, code } });
     setAccessToken(tokens.accessToken);
   });
 }
@@ -219,7 +236,8 @@ export async function login(identifier: string, password: string, remember = fal
 /** Exchanges a one-time ticket (sign-up or support hand-over) for a session on this host. */
 export async function exchangeTicket(ticket: string): Promise<void> {
   await exclusive(async () => {
-    const tokens = await api<TokenResponse>('/auth/ticket', { method: 'POST', body: { ticket } });
+    const tokens = await api<TokenResponse | { twoFactor: DeviceChallenge }>('/auth/ticket', { method: 'POST', body: { ticket } });
+    if ('twoFactor' in tokens) throw new DeviceCodeRequired(tokens.twoFactor);
     setAccessToken(tokens.accessToken);
   });
 }

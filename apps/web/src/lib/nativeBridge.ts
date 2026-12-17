@@ -12,6 +12,19 @@ declare global {
   }
 }
 
+/**
+ * Google Play wants digital subscriptions bought through Play Billing, and the school's plan is paid to us
+ * directly (invoice, JazzCash), so inside the phone app no screen offers, prices or links to buying a plan.
+ * On the website nothing changes.
+ */
+/**
+ * What the phone app tells the school administrator (only the administrator sees plans) where the subscription would
+ * be managed. Plain text: no price, no button and no link. To add a link later, make this a link in the three places that show it.
+ */
+export const IN_APP_BILLING_NOTICE = 'Visit skooledtech.com to manage your school’s subscription.';
+
+export const planPurchaseHidden = (): boolean => inNativeApp();
+
 export const inNativeApp = (): boolean => typeof window !== 'undefined' && !!window.ReactNativeWebView && !!window.__skoolApp;
 
 const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();

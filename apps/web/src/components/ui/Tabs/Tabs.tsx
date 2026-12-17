@@ -1,12 +1,28 @@
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
-/** Segmented tabs; the active tab is filled with the brand colour. */
+/** Segmented tabs; the active tab is filled with the brand colour. When more tabs are hidden to the right the edge fades, as a hint to swipe. */
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; icon: LucideIcon }[]; value: T; onChange: (id: T) => void }) {
   const pill = useId();
+  const bar = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const check = () => setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => { el.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
+  }, [tabs.length]);
   return (
-    <div role="tablist" className="surface mb-6 inline-flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-xl p-1 sm:flex-wrap [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+    <div
+      ref={bar}
+      role="tablist"
+      style={more ? { WebkitMaskImage: 'linear-gradient(to right, #000 calc(100% - 28px), transparent)', maskImage: 'linear-gradient(to right, #000 calc(100% - 28px), transparent)' } : undefined}
+      className="surface mb-6 inline-flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-xl p-1 sm:flex-wrap [&>button]:shrink-0 [&>button]:whitespace-nowrap"
+    >
       {tabs.map((t) => {
         const active = t.id === value;
         return (

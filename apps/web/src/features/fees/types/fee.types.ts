@@ -112,3 +112,30 @@ export interface ReceiptView {
     allocations: { amount: string; invoice: { invoiceNo: string; periodLabel: string; total: string; amountPaid: string } }[];
   };
 }
+
+/** An invoice as a printable fee challan (parents and students print it and pay at the bank). */
+export interface ChallanView {
+  school: string;
+  currency: string;
+  instructions: string | null;
+  section: { name: string; schoolClass: { name: string } } | null;
+  invoice: Invoice & {
+    academicYear: { name: string };
+    items: { id: string; description: string; amount: string; discount: string; net: string }[];
+  };
+}
+
+/** A parent's proof of payment (a photo of the paid challan), waiting for Accounts or the admin. */
+export interface FeeProof {
+  id: string;
+  invoiceId: string;
+  amount: string;
+  paidOn: string;
+  reference: string | null;
+  note: string | null;
+  fileMime: string;
+  status: 'pending' | 'approved' | 'rejected';
+  decisionNote: string | null;
+  createdAt: string;
+  invoice: { invoiceNo: string; periodLabel: string; total: string; amountPaid: string; student: { firstName: string; lastName: string; admissionNo: string } };
+}

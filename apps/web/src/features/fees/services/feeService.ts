@@ -10,10 +10,12 @@ import type {
   InvoiceStatus,
   Payment,
   PaymentMethod,
+  ChallanView,
+  FeeProof,
   ReceiptView,
   Statement,
 } from '@/features/fees/types/fee.types';
-import { api } from '@/services/api/http';
+import { api, blobUrl, upload } from '@/services/api/http';
 import type { Paged } from '@/types/common';
 
 export interface StructurePayload {
@@ -59,9 +61,23 @@ export const feeService = {
     api<{ created: number; skipped: number }>('/fees/invoices/generate', { method: 'POST', body }),
 
   payments: (q: { page: number; pageSize: number; from?: string; to?: string; q?: string }) => api<Paged<Payment>>(`/fees/payments?${qs(q)}`),
-  recordPayment: (body: { studentId: string; amount: string; method: PaymentMethod; reference: string | null; notes: string | null }) =>
+  recordPayment: (body: { studentId: string; amount: string; method: PaymentMethod; reference: string | null; notes: string | null; allocations?: { invoiceId: string; amount: string }[] }) =>
     api<{ paymentId: string; receiptNo: string }>('/fees/payments', { method: 'POST', body }),
   voidPayment: (id: string, note: string) => api(`/fees/payments/${id}/void`, { method: 'POST', body: { note } }),
+  proofs: (q: { status?: string; invoiceId?: string } = {}) => api<FeeProof[]>(`/fees/proofs?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][])}`),
+  submitProof: (invoiceId: string, f: { amount: string; paidOn: string; reference: string; note: string; file: File }) => {
+    const form = new FormData();
+    form.set('file', f.file);
+    form.set('amount', f.amount);
+    form.set('paidOn', f.paidOn);
+    if (f.reference.trim()) form.set('reference', f.reference.trim());
+    if (f.note.trim()) form.set('note', f.note.trim());
+    return upload<FeeProof>(`/fees/invoices/${invoiceId}/proof`, form);
+  },
+  proofFile: (id: string) => blobUrl(`/fees/proofs/${id}/file`),
+  approveProof: (id: string, amount?: string) => api(`/fees/proofs/${id}/approve`, { method: 'POST', body: amount ? { amount } : {} }),
+  rejectProof: (id: string, note: string) => api(`/fees/proofs/${id}/reject`, { method: 'POST', body: { note } }),
+  challan: (invoiceId: string) => api<ChallanView>(`/fees/invoices/${invoiceId}/challan`),
   receipt: (paymentId: string) => api<ReceiptView>(`/fees/payments/${paymentId}/receipt`),
 
   statement: (studentId: string) => api<Statement>(`/fees/students/${studentId}/statement`),

@@ -1,7 +1,7 @@
 import { ImagePlus, Palette, Save, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, Field, Input, Spinner } from '@/components/ui';
+import { Button, Card, Field, Input, Spinner, TextArea } from '@/components/ui';
 import { useSubscription } from '@/features/billing/billing';
 import { useSchoolSettings, useSettingsAction } from '@/features/settings/hooks/useSettings';
 import { settingsService } from '@/features/settings/services/settingsService';
@@ -23,9 +23,9 @@ export function BrandingCard() {
   const s = view.data?.settings;
   const fileInput = useRef<HTMLInputElement>(null);
   const canTheme = useSubscription().data?.features.includes('theme') ?? true;
-  const [form, setForm] = useState({ custom: false, primaryColor: DEFAULT_PRIMARY, secondaryColor: DEFAULT_SECONDARY, timezone: 'UTC', currency: 'USD', weeklyOffDays: [7] as number[] });
+  const [form, setForm] = useState({ custom: false, primaryColor: DEFAULT_PRIMARY, secondaryColor: DEFAULT_SECONDARY, timezone: 'UTC', currency: 'USD', weeklyOffDays: [7] as number[], feePaymentInstructions: '' });
   useEffect(() => {
-    if (s) setForm({ custom: !!s.primaryColor, primaryColor: s.primaryColor ?? DEFAULT_PRIMARY, secondaryColor: s.secondaryColor ?? DEFAULT_SECONDARY, timezone: s.timezone, currency: s.currency, weeklyOffDays: s.weeklyOffDays });
+    if (s) setForm({ custom: !!s.primaryColor, primaryColor: s.primaryColor ?? DEFAULT_PRIMARY, secondaryColor: s.secondaryColor ?? DEFAULT_SECONDARY, timezone: s.timezone, currency: s.currency, weeklyOffDays: s.weeklyOffDays, feePaymentInstructions: s.feePaymentInstructions ?? '' });
   }, [s]);
   // The whole app shows the colours as they are chosen (both light and dark); leaving puts the saved ones back.
   const savedPrimary = s?.primaryColor ?? null;
@@ -90,6 +90,9 @@ export function BrandingCard() {
             <Field label="Time zone" hint="IANA name, e.g. Asia/Karachi"><Input required value={form.timezone} onChange={(e) => setForm({ ...form, timezone: e.target.value })} /></Field>
             <Field label="Currency"><Input required pattern="[A-Za-z]{3}" maxLength={3} value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} /></Field>
           </div>
+          <Field label="Fee payment details" hint="Printed on every fee challan: bank name, account title, account number or IBAN, and how to pay. Parents pay at the bank, then Accounts marks the fee as paid.">
+            <TextArea rows={4} maxLength={600} value={form.feePaymentInstructions} onChange={(e) => setForm({ ...form, feePaymentInstructions: e.target.value })} placeholder={'Bank: HBL, Main Branch\nAccount title: Greenfield School\nAccount no.: 0123-4567890-01\nIBAN: PK00HABB0000000123456701'} />
+          </Field>
           <fieldset>
             <legend className="mb-1 text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Weekly off days</legend>
             <div className="flex flex-wrap gap-2">

@@ -17,7 +17,7 @@ export function LeaveBalanceWidget({ className = '' }: { className?: string }) {
             <div key={b.leaveTypeId} className="flex items-center justify-between rounded-xl bg-slate-500/5 px-3 py-2 text-sm">
               <span className="text-slate-700 dark:text-slate-200">
                 {b.name}
-                {!b.isPaid && <span className="text-slate-500"> · unpaid</span>}
+                {!b.isPaid && !/unpaid/i.test(b.name) && <span className="text-slate-500"> · unpaid</span>}
               </span>
               <span className="font-semibold tabular-nums">{b.remaining === null ? `${b.used} used` : `${b.remaining} left`}</span>
             </div>

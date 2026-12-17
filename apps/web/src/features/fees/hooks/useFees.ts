@@ -15,6 +15,8 @@ export const useInvoices = (q: { page: number; pageSize: number; q?: string; sta
 export const useInvoice = (id: string | null) => useQuery({ queryKey: [...FEES_KEY, 'invoice', id], queryFn: () => feeService.invoice(id!), enabled: !!id });
 export const usePayments = (q: { page: number; pageSize: number; from?: string; to?: string; q?: string }) =>
   useQuery({ queryKey: [...FEES_KEY, 'payments', q], queryFn: () => feeService.payments(q), placeholderData: keepPreviousData });
+export const useProofs = (q: { status?: string; invoiceId?: string } = {}, enabled = true) => useQuery({ queryKey: [...FEES_KEY, 'proofs', q], queryFn: () => feeService.proofs(q), enabled });
+export const useChallan = (invoiceId: string | null) => useQuery({ queryKey: [...FEES_KEY, 'challan', invoiceId], queryFn: () => feeService.challan(invoiceId!), enabled: !!invoiceId });
 export const useReceipt = (paymentId: string | null) => useQuery({ queryKey: [...FEES_KEY, 'receipt', paymentId], queryFn: () => feeService.receipt(paymentId!), enabled: !!paymentId });
 export const useStatement = (studentId: string | null | undefined) =>
   useQuery({ queryKey: [...FEES_KEY, 'statement', studentId], queryFn: () => feeService.statement(studentId!), enabled: !!studentId });

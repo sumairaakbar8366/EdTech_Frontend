@@ -8,7 +8,7 @@ import { ATTENDANCE_KEY } from '@/features/attendance/hooks/useAttendance';
 import { attendanceService } from '@/features/attendance/services/attendanceService';
 import type { MyAttendance } from '@/features/attendance/types/attendance.types';
 import { clockTime, currentPosition, deviceId } from '@/features/attendance/utils/attendance.utils';
-import { biometricMessage, phoneCanVerify, proveItIsYou, registerThisPhone, reportTrouble } from '@/features/attendance/utils/biometric';
+import { biometricMessage, phoneCanVerify, proveItIsYou, registerThisPhone, reportTrouble, thisPhoneHasKey } from '@/features/attendance/utils/biometric';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 
@@ -22,6 +22,7 @@ export function CheckInCard({ data }: { data: MyAttendance | undefined }) {
   const qc = useQueryClient();
   const bio = useQuery({ queryKey: [...ATTENDANCE_KEY, 'biometric'], queryFn: attendanceService.biometricStatus });
   const capable = useQuery({ queryKey: ['phone-can-verify'], queryFn: phoneCanVerify, staleTime: Infinity });
+  const hasKey = useQuery({ queryKey: [...ATTENDANCE_KEY, 'phone-key'], queryFn: thisPhoneHasKey, staleTime: 60_000 });
   const refresh = () => void qc.invalidateQueries({ queryKey: ATTENDANCE_KEY });
   const today = data?.today;
   const required = bio.data?.required ?? false;
@@ -29,7 +30,9 @@ export function CheckInCard({ data }: { data: MyAttendance | undefined }) {
   const cooling = bio.data?.coolingUntil && new Date(bio.data.coolingUntil) > new Date() ? bio.data.coolingUntil : null;
   const failures = bio.data?.failures ?? 0;
   const openIssue = bio.data?.issues.find((i) => i.status === 'open') ?? null;
-  const ready = (!required || phone?.status === 'active') && !cooling;
+  // The office approved a phone for this person, but it is not this one (a new phone, or the app was reinstalled).
+  const otherPhone = required && phone?.status === 'active' && hasKey.data === false;
+  const ready = (!required || phone?.status === 'active') && !cooling && !otherPhone;
 
   async function enrol() {
     setBusy(true);
@@ -96,6 +99,9 @@ export function CheckInCard({ data }: { data: MyAttendance | undefined }) {
           {capable.data === false && <Alert>This phone or browser has no fingerprint, face or screen lock available. Set a screen lock on your phone and use Chrome or Safari.</Alert>}
           <Button icon={Fingerprint} className="w-full py-4 text-lg" loading={busy} disabled={capable.data === false} onClick={enrol}>Set up fingerprint / face</Button>
         </div>
+      )}
+      {required && !today && otherPhone && (
+        <div className="mb-3"><Alert tone="info">This is not the phone you registered for attendance (you may have a new phone, or the app was reinstalled). For safety only your registered phone can check in. Tap <strong>Ask the office</strong> below: they will reset your phone and you can set it up again here.</Alert></div>
       )}
       {required && !today && phone?.status === 'pending' && <Alert tone="info">Your phone is registered and waiting for the office to approve it. You can check in once it is approved.</Alert>}
       {required && !today && cooling && <div className="mb-3"><Alert>Too many tries. You can try again at <strong>{clockTime(cooling)}</strong>. The office has been told, and can mark your attendance if needed.</Alert></div>}

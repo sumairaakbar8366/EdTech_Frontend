@@ -6,6 +6,7 @@ export interface SchoolSettings {
   primaryColor: string | null;
   secondaryColor: string | null;
   weeklyOffDays: number[];
+  feePaymentInstructions: string | null;
 }
 
 export interface SchoolDomain {

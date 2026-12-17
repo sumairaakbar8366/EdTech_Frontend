@@ -9,7 +9,8 @@ import { SplitText } from '@/components/motion/SplitText';
 import { Hero3D } from '@/components/effects/Hero3D';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Alert, Button, Field, PasswordToggle, useFieldProps } from '@/components/ui';
-import { ApiError, apiAsset } from '@/services/api/http';
+import { ApiError, DeviceCodeRequired, apiAsset, type DeviceChallenge } from '@/services/api/http';
+import { DeviceCodeCard } from '@/features/auth/components/DeviceCodeCard';
 import { marketingOrigin, photo } from '@/config/site';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { OrDivider, SocialButtons } from '@/features/auth/components/SocialButtons';
@@ -70,6 +71,7 @@ export function LoginPage({ tenant }: { tenant: Tenant }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [challenge, setChallenge] = useState<DeviceChallenge | null>(null);
   useResetOnRestore(useCallback(() => setSubmitting(false), []));
 
   // The sign-in page always starts fresh (the school address and /login both open it): an earlier
@@ -106,6 +108,7 @@ export function LoginPage({ tenant }: { tenant: Tenant }) {
       navigate(next && next.startsWith('/open?') ? next : homePath(signedIn), { replace: true });
     } catch (err) {
       justSignedIn.current = false;
+      if (err instanceof DeviceCodeRequired) { setChallenge(err.challenge); return; }
       setError(
         err instanceof ApiError && err.status === 429
           ? 'Too many attempts. Please wait a minute and try again.'
@@ -116,6 +119,20 @@ export function LoginPage({ tenant }: { tenant: Tenant }) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (challenge) {
+    return (
+      <DeviceCodeCard
+        challenge={challenge}
+        onBack={() => { setChallenge(null); setPassword(''); }}
+        onDone={(signedIn) => {
+          justSignedIn.current = true;
+          const next = params.get('next');
+          navigate(next && next.startsWith('/open?') ? next : homePath(signedIn), { replace: true });
+        }}
+      />
+    );
   }
 
   return (
@@ -166,13 +183,13 @@ export function LoginPage({ tenant }: { tenant: Tenant }) {
 
       {/* Form */}
       <div className="relative flex items-center justify-center p-4 sm:p-8 lg:-translate-x-6 xl:-translate-x-12">
-        <div className="absolute right-4 top-4">
-          <ThemeToggle />
-        </div>
         <div className="w-full max-w-md">
           <motion.form initial={{ opacity: 0, y: 30, rotateX: -12 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformPerspective: 1000 }} onSubmit={onSubmit} className="login-form-panel surface relative isolate overflow-hidden space-y-5 rounded-2xl p-8 shadow-depth-3">
             <div aria-hidden className="pointer-events-none absolute -inset-[24%] z-0 opacity-[0.12] dark:opacity-[0.16]">
               <Hero3D variant="login" />
+            </div>
+            <div className="absolute right-3 top-3 z-20">
+              <ThemeToggle compact />
             </div>
             <div className="relative z-10 space-y-5">
             <div className="text-center">

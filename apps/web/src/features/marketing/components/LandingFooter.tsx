@@ -1,8 +1,9 @@
 import { ArrowUp, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BrandLockup } from '@/components/brand/BrandLogo';
-import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE, SPONSOR_NAME, SPONSOR_URL } from '@/config/brand';
+import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_NAME, COMPANY_PHONE, COMPANY_YOUTUBE_URL, SPONSOR_NAME, SPONSOR_URL } from '@/config/brand';
 import { platformOrigin } from '@/config/site';
 import { SocialLinks } from '@/features/website/components/SocialLinks';
 import type { SiteSettings } from '@/features/website/siteService';
@@ -57,7 +58,7 @@ export function LandingFooter({ site, demoHref, onFindSchool }: { site: SiteSett
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <a href="/install.html" aria-label="Get the Android app" title="Get the Android app" className="grid h-9 w-9 place-items-center rounded-lg bg-white/[0.06] text-[#d5dde8] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-white"><Smartphone size={16} /></a>
-            {site && <SocialLinks links={site} linkClassName="bg-white/[0.07] text-slate-200 ring-white/10 hover:bg-white/15 hover:text-white" />}
+            <SocialLinks links={{ ...site, youtubeUrl: site?.youtubeUrl ?? COMPANY_YOUTUBE_URL }} linkClassName="bg-white/[0.07] text-slate-200 ring-white/10 hover:bg-white/15 hover:text-white" />
           </div>
         </div>
 
@@ -65,7 +66,7 @@ export function LandingFooter({ site, demoHref, onFindSchool }: { site: SiteSett
           <li><Link className={linkCls} to="/#tour">How it works</Link></li>
           <li><Link className={linkCls} to="/features">Features</Link></li>
           <li><Link className={linkCls} to="/security">Security</Link></li>
-          <li><Link className={linkCls} to="/plans">Plans &amp; pricing</Link></li>
+          {!planPurchaseHidden() && <li><Link className={linkCls} to="/plans">Plans &amp; pricing</Link></li>}
           <li><Link className={linkCls} to="/scholarships">Scholarships</Link></li>
           <li><Link className={linkCls} to="/#app">Mobile app</Link></li>
           <li><Link className={linkCls} to="/help">Help &amp; videos</Link></li>
@@ -111,6 +112,7 @@ export function LandingFooter({ site, demoHref, onFindSchool }: { site: SiteSett
             <li><Link to="/terms" className="hover:text-white">Terms &amp; Conditions</Link></li>
             <li><Link to="/refund" className="hover:text-white">Refund &amp; Cancellation</Link></li>
             <li><Link to="/service-policy" className="hover:text-white">Service Delivery</Link></li>
+            <li><Link to="/delete-account" className="hover:text-white">Delete your account</Link></li>
           </ul>
         </div>
       </div>

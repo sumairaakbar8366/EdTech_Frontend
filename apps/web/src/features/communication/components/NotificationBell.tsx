@@ -61,7 +61,7 @@ export function NotificationBell() {
         <Bell size={20} className="block" />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-bold text-white">
-            {compactNumber(unread)}
+            {unread > 99 ? '99+' : compactNumber(unread)}
           </span>
         )}
       </button>

@@ -85,11 +85,11 @@ export function MainLoginPage() {
       {/* Logo side: the logo as a raised white card on a light panel, in light and dark mode. */}
       <Link to="/" aria-label={`${PRODUCT_NAME} home`} className="flex flex-col items-center justify-center gap-3 bg-linear-to-br from-slate-100 to-slate-300 px-6 pb-5 pt-8 lg:min-h-dvh lg:p-12">
         <AnimatedBrandLogo className="w-44 rounded-3xl sm:w-56 lg:w-full lg:max-w-md" />
-        {POWERED_BY && <span className="text-xs font-medium text-slate-600">{POWERED_BY}</span>}
+        {POWERED_BY && <span className="text-xs font-medium text-slate-600 dark:text-slate-600">{POWERED_BY}</span>}
       </Link>
 
       <div className="relative flex items-center justify-center px-4 pb-8 pt-16 sm:px-8 lg:p-8">
-        <div className="absolute right-4 top-4"><ThemeToggle /></div>
+        <div className="absolute right-4 top-4 z-20"><ThemeToggle /></div>
         <div className="w-full max-w-md">
           <div className="surface rounded-2xl p-6 shadow-depth-3 sm:p-8">
             {codeStep ? (

@@ -9,7 +9,7 @@ import { errorMessage } from '@/lib/errors';
 import { onSubmit } from '@/lib/forms';
 import { api } from '@/services/api/http';
 
-const TOPICS = ['A demo or a question about the product', 'Plans and pricing', 'Registering my school', 'Security and data', 'Help with my account', 'Something else'];
+const TOPICS = ['A demo or a question about the product', 'Plans and pricing', 'Registering my school', 'Security and data', 'Help with my account', 'Delete my account or data', 'Something else'];
 const EMPTY = { name: '', email: '', phone: '', topic: TOPICS[0]!, message: '', website: '' };
 
 /** Ask us anything: the message goes to our inbox, and we reply to the email given here. */

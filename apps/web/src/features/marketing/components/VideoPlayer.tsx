@@ -1,9 +1,11 @@
 import { PRODUCT_NAME } from '@/config/brand';
+import { MASTER_YOUTUBE_URL } from '@/config/brand';
 import type { SiteVideo } from '@/features/marketing/video/videos.config';
 
 /** A 16:9 player for one site video: Vimeo when its number is set, otherwise the MP4 itself. It always starts silent (so it never blurts out in an office); the viewer turns the sound on. */
 export function VideoPlayer({ video, autoPlay = false, className = '' }: { video: SiteVideo; autoPlay?: boolean; className?: string }) {
   return (
+    <div>
     <div className={`relative overflow-hidden rounded-2xl bg-slate-900 shadow-[0_30px_60px_-30px_rgb(15_23_42/0.55),0_18px_36px_-18px_rgb(15_23_42/0.35)] ring-1 ring-slate-900/10 ${className}`} style={{ aspectRatio: '16 / 9' }}>
       {video.vimeoId ? (
         <iframe
@@ -20,6 +22,13 @@ export function VideoPlayer({ video, autoPlay = false, className = '' }: { video
           <source src={video.file} type="video/mp4" />
         </video>
       )}
+    </div>
+    {video.vimeoId && (
+      <p className="mt-2 text-right text-xs text-slate-500">
+        Video not loading? <a href={`https://vimeo.com/${video.vimeoId}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-700 hover:underline">Watch it on Vimeo</a>
+        {video.id === 'master' && <> or <a href={MASTER_YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-700 hover:underline">on YouTube</a></>}
+      </p>
+    )}
     </div>
   );
 }

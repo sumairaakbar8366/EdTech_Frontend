@@ -1,13 +1,24 @@
 import { AlertTriangle, Clock, Lock } from 'lucide-react';
 import { AreaLink } from '@/app/router/area';
 import type { SubscriptionState } from '@/features/billing/billing';
+import { IN_APP_BILLING_NOTICE, planPurchaseHidden } from '@/lib/nativeBridge';
 
 /**
  * Plan status above every page: a gentle reminder in the last week of the trial, a countdown
  * during the 3-day grace period, and the lock after it. Admins get the button to pay.
  */
-export function SubscriptionBanner({ state, isAdmin }: { state: SubscriptionState | undefined; isAdmin: boolean }) {
+export function SubscriptionBanner({ state, isAdmin, adminNotice = false }: { state: SubscriptionState | undefined; isAdmin: boolean; /** In the phone app: the administrator is told where the subscription is managed. */ adminNotice?: boolean }) {
   if (!state) return null;
+  // In the phone app: no reminders to choose or renew a plan, only a plain notice when the school is locked.
+  if (planPurchaseHidden()) {
+    if (state.phase !== 'grace' && state.phase !== 'expired') return null;
+    return (
+      <div className="mb-5 flex items-center gap-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-900 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200" role="status">
+        <AlertTriangle size={18} className="shrink-0" />
+        <p className="min-w-0 flex-1 text-sm font-medium">The school’s subscription needs attention. {adminNotice ? IN_APP_BILLING_NOTICE : 'Please contact your school office.'}</p>
+      </div>
+    );
+  }
   const days = state.daysLeft ?? 0;
   const plural = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
   let tone = '';

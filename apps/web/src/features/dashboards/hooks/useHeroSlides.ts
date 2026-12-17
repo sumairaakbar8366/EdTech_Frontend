@@ -55,13 +55,15 @@ export function useTeacherHeroSlides(): HeroSlide[] {
   const attendance = useMyAttendance(new Date().toISOString().slice(0, 7)).data;
   const upcoming = today?.slots.filter((s) => !s.session && s.endMinute > today.nowMinute) ?? [];
   const next = upcoming[0];
+  // Classes whose time has passed without the teacher starting them.
+  const missed = today?.slots.filter((s) => !s.session && s.endMinute <= today.nowMinute).length ?? 0;
   return keep([
     can('attendance.mark') && !!today && {
       key: 'next-class',
       kicker: "Today's classes",
       icon: Presentation,
-      title: next ? `Next: ${next.subject.name} at ${next.startTime}` : today.slots.length ? 'All classes done for today' : 'No classes today',
-      text: next ? `${next.section.schoolClass.name} ${next.section.name}${next.room ? ` · ${next.room.name}` : ''} · ${plural(upcoming.length, 'class', 'classes')} left today` : undefined,
+      title: next ? `Next: ${next.subject.name} at ${next.startTime}` : today.slots.length ? (missed ? 'Today’s classes are over' : 'All classes done for today') : 'No classes today',
+      text: next ? `${next.section.schoolClass.name} ${next.section.name}${next.room ? ` · ${next.room.name}` : ''} · ${plural(upcoming.length, 'class', 'classes')} left today` : today.slots.length && missed ? `${plural(missed, 'class', 'classes')} ended without being started.` : undefined,
       cta: { label: 'Start / end class', to: '/todays-classes' },
     },
     can('attendance.own') && !!attendance && { key: 'check-in', kicker: 'Attendance', icon: UserCheck, title: attendance.today ? (attendance.today.checkOutAt ? 'Checked out for today' : 'You are checked in') : 'Not checked in yet', text: attendance.today ? undefined : 'Check in from campus to record your day.', cta: { label: 'My attendance', to: '/my-attendance' } },

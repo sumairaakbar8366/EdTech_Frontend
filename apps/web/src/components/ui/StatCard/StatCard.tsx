@@ -21,9 +21,9 @@ export function StatCard({ label, value, icon, tone, hint }: { label: string; va
       transition={{ duration: 0.25, ease: 'easeOut' }}
       className="surface card-3d stat-brick relative flex h-full flex-col gap-3 overflow-hidden p-4 sm:p-5"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <IconTile icon={icon} tone={tone} size="sm" />
-        <span className="min-w-0 text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">{label}</span>
+        <span className="min-w-0 break-words text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">{label}</span>
       </div>
       <div className="whitespace-nowrap font-display text-2xl font-bold tabular-nums text-(--ink) sm:text-3xl dark:text-white">
         {typeof value === 'number' ? Number.isInteger(value) && Math.abs(value) < 1000 ? <CountUp to={value} /> : <CompactNumber value={value} /> : value}

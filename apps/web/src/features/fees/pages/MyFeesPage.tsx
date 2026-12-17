@@ -1,9 +1,11 @@
-import { CircleDollarSign, CreditCard, Printer, Receipt, TrendingUp, Wallet } from 'lucide-react';
+import { CircleDollarSign, CreditCard, FileText, Printer, Receipt, TrendingUp, Upload, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Card, CompactNumber, EmptyState, IconButton, PageHeader, Spinner, StatCard } from '@/components/ui';
+import { Alert, Badge, Button, Card, CompactNumber, EmptyState, IconButton, PageHeader, Spinner, StatCard } from '@/components/ui';
+import { ProofModal } from '@/features/fees/components/proofs/ProofModal';
+import { ChallanModal } from '@/features/fees/components/invoices/ChallanModal';
 import { ReceiptModal } from '@/features/fees/components/payments/ReceiptModal';
 import { INVOICE_TONE, METHOD_LABEL } from '@/features/fees/constants';
-import { useMyFeeStudents, useStatement } from '@/features/fees/hooks/useFees';
+import { useMyFeeStudents, useProofs, useStatement } from '@/features/fees/hooks/useFees';
 import { balanceOf, concessionValue, studentName } from '@/features/fees/utils/fee.utils';
 import { formatDate } from '@/lib/format';
 
@@ -12,6 +14,9 @@ export function MyFeesPage({ focus = 'fees' }: { focus?: 'fees' | 'receipts' }) 
   const students = useMyFeeStudents();
   const [studentId, setStudentId] = useState<string | null>(null);
   const [receiptId, setReceiptId] = useState<string | null>(null);
+  const [challanId, setChallanId] = useState<string | null>(null);
+  const [proofFor, setProofFor] = useState<{ id: string; invoiceNo: string; balance: number } | null>(null);
+  const proofs = useProofs();
   useEffect(() => {
     if (!studentId && students.data?.[0]) setStudentId(students.data[0].id);
   }, [students.data, studentId]);
@@ -20,7 +25,7 @@ export function MyFeesPage({ focus = 'fees' }: { focus?: 'fees' | 'receipts' }) 
 
   return (
     <div>
-      <PageHeader title={focus === 'receipts' ? 'Receipts' : 'Fees'} sub="Invoices, payments and receipts" icon={focus === 'receipts' ? Receipt : Wallet} tone="amber" />
+      <PageHeader title={focus === 'receipts' ? 'Receipts' : 'Fees'} sub="Print your fee challan, pay at the bank, and see your receipts here" icon={focus === 'receipts' ? Receipt : Wallet} tone="amber" />
       {students.isLoading && <Spinner />}
       {students.data?.length === 0 && <Card><EmptyState icon={Wallet} title="No student record is linked to your account" tone="amber">Please contact the school office.</EmptyState></Card>}
       {students.data && students.data.length > 1 && (
@@ -69,6 +74,14 @@ export function MyFeesPage({ focus = 'fees' }: { focus?: 'fees' | 'receipts' }) 
                         <div className="font-display text-lg font-bold tabular-nums"><CompactNumber value={i.total} /></div>
                         {['pending', 'partial', 'overdue'].includes(i.status) && <div className="text-sm text-rose-600 dark:text-rose-400">Due <CompactNumber value={balanceOf(i)} /></div>}
                       </div>
+                      {['pending', 'partial', 'overdue'].includes(i.status) && (
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {proofs.data?.filter((p) => p.invoiceId === i.id && p.status === 'pending').length ? <Badge tone="amber">Proof sent · school is checking</Badge> : null}
+                          {proofs.data?.filter((p) => p.invoiceId === i.id && p.status === 'rejected').slice(0, 1).map((p) => <Badge key={p.id} tone="rose">Proof not accepted: {p.decisionNote}</Badge>)}
+                          <Button variant="secondary" icon={FileText} onClick={() => setChallanId(i.id)}>Challan</Button>
+                          <Button icon={Upload} onClick={() => setProofFor({ id: i.id, invoiceNo: i.invoiceNo, balance: balanceOf(i) })}>I have paid</Button>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -92,6 +105,8 @@ export function MyFeesPage({ focus = 'fees' }: { focus?: 'fees' | 'receipts' }) 
           </div>
         </div>
       )}
+      <ProofModal invoice={proofFor} onClose={() => setProofFor(null)} />
+      <ChallanModal invoiceId={challanId} onClose={() => setChallanId(null)} />
       <ReceiptModal paymentId={receiptId} onClose={() => setReceiptId(null)} />
     </div>
   );

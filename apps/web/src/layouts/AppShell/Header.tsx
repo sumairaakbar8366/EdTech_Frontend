@@ -13,7 +13,7 @@ export function Header({ title, pageTitle, areas, actions, onOpenMenu, className
       </button>
       <div className="min-w-0 flex-1">
         <div className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">{title}</div>
-        <div className="truncate font-display text-xl font-bold uppercase tracking-wide text-slate-900 dark:text-white">{pageTitle}</div>
+        <div className="line-clamp-2 break-words font-display text-base font-bold uppercase leading-tight tracking-wide text-slate-900 sm:truncate sm:text-xl dark:text-white">{pageTitle}</div>
       </div>
       {actions}
       <RoleSwitcher areas={areas} />

@@ -5,6 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { BrandLockup } from '@/components/brand/BrandLogo';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { PRODUCT_NAME } from '@/config/brand';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 
 export const SITE_LINKS: { to: string; label: string }[] = [
   { to: '/', label: 'Home' },
@@ -29,7 +30,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-7xl min-w-0 items-center gap-2 px-3 py-2.5 sm:gap-8 sm:px-8">
         <Link to="/" className="shrink-0" aria-label={`${PRODUCT_NAME} home`}><BrandLockup size="sm" className="max-[480px]:[&_.truncate]:hidden" /></Link>
         <nav className="hidden flex-1 items-center gap-7 min-[900px]:flex" aria-label="Site">
-          {SITE_LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.to === '/'} className={cls}>{l.label}</NavLink>)}
+          {SITE_LINKS.filter((l) => !(l.to === '/plans' && planPurchaseHidden())).map((l) => <NavLink key={l.to} to={l.to} end={l.to === '/'} className={cls}>{l.label}</NavLink>)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle compact />
@@ -40,7 +41,7 @@ export function SiteHeader() {
       </div>
       {menu && (
         <nav aria-label="Site menu" className="border-t border-slate-200 bg-white px-4 py-2 min-[900px]:hidden dark:border-white/5 dark:bg-[#0b1220]">
-          {SITE_LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-base font-semibold ${isActive ? 'bg-slate-500/10 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{l.label}</NavLink>)}
+          {SITE_LINKS.filter((l) => !(l.to === '/plans' && planPurchaseHidden())).map((l) => <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-base font-semibold ${isActive ? 'bg-slate-500/10 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{l.label}</NavLink>)}
         </nav>
       )}
       <motion.div aria-hidden style={{ scaleX: progress }} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-linear-to-r from-primary-700 to-magenta-500" />

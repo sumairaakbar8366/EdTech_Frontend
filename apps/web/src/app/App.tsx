@@ -9,8 +9,10 @@ import { ScholarshipOfferPage } from '@/features/sponsorship/ScholarshipOfferPag
 import { CheckoutPage } from '@/features/marketing/pages/CheckoutPage';
 import { LandingPage } from '@/features/marketing/pages/LandingPage';
 import { GuidePage } from '@/features/marketing/pages/GuidePage';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 import { LegalPage } from '@/features/marketing/pages/LegalPage';
 import { SchoolPortalPage } from '@/features/marketing/pages/SchoolPortalPage';
+import { DeleteAccountPage } from '@/features/marketing/pages/DeleteAccountPage';
 import { ScholarshipApplyPage } from '@/features/marketing/pages/ScholarshipApplyPage';
 import { ScholarshipsPublicPage } from '@/features/marketing/pages/ScholarshipsPublicPage';
 import { SponsorReportPage } from '@/features/marketing/pages/SponsorReportPage';
@@ -64,9 +66,10 @@ export function App() {
         <Route path="/guide" element={<GuidePage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/security" element={<SecurityPage />} />
-        <Route path="/plans" element={<PlansPage />} />
+        <Route path="/plans" element={planPurchaseHidden() ? <Navigate to="/" replace /> : <PlansPage />} />
         <Route path="/help" element={<HelpPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/delete-account" element={<DeleteAccountPage />} />
         <Route path="/security-alert/:token" element={<SecurityAlertPage />} />
         <Route path="/scholarships" element={<ScholarshipsPublicPage />} />
         <Route path="/scholarships/school/:token" element={<SchoolPortalPage />} />

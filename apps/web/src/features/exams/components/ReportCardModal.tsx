@@ -68,6 +68,9 @@ export function ReportCardModal({ cardId, onClose }: { cardId: string | null; on
           <div className={`rounded-xl px-4 py-3 text-center font-display text-xl font-bold uppercase tracking-widest ${c.passed ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}`}>
             {c.passed ? 'Passed' : 'Not passed'}
           </div>
+          {!c.passed && c.lines.some((l) => !l.passed) && (
+            <p className="text-center text-sm text-rose-700 dark:text-rose-300">Below the pass mark in: {c.lines.filter((l) => !l.passed).map((l) => l.subject).join(', ')}.</p>
+          )}
           {c.remarks && <p className="whitespace-pre-wrap text-base"><strong>Remarks:</strong> {c.remarks}</p>}
           <div className="text-xs text-slate-400">
             Grading: {c.exam.gradingScale.bands.map((b) => `${b.grade} ≥ ${b.minPercent}%`).join(' · ')}. A student passes when every subject reaches its pass mark.

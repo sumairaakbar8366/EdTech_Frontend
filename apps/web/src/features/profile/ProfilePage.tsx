@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, KeyRound, Lock, UserRound } from 'lucide-react';
+import { Camera, KeyRound, Lock, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Alert, Avatar, Button, Card, Field, Input, PageHeader, Spinner, TextArea } from '@/components/ui';
 import { useToast } from '@/components/ui/Toast/Toast';
@@ -108,6 +108,10 @@ export function MyProfilePage() {
           </Card>
         </>
       )}
+      <Card title="Your data" icon={Trash2} tone="slate" padded>
+        <p className="text-sm text-slate-600 dark:text-slate-300">You can ask us to delete your account and the personal information we hold about you.</p>
+        <a href="/delete-account" className="mt-3 inline-flex text-sm font-bold text-primary-700 hover:underline dark:text-primary-300">Delete my account and data</a>
+      </Card>
       <AccountModal open={account} onClose={() => setAccount(false)} />
       <MyPhotoModal open={photo} onClose={() => setPhoto(false)} />
     </div>

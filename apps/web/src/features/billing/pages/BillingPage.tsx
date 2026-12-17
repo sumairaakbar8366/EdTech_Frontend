@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router';
 import { Alert, Badge, Button, Card, DataTable, Field, Input, Modal, PageHeader, Spinner, TextArea, type Column } from '@/components/ui';
 import { billingService, formatMoney, methodText, listPriceOf, priceOf, useBillingAction, useBillingOverview, type BillingOverview, type Plan, type SubscriptionPayment } from '@/features/billing/billing';
 import { DomainAddon } from '@/features/billing/components/DomainAddon';
+import { IN_APP_BILLING_NOTICE, planPurchaseHidden } from '@/lib/nativeBridge';
 import { errorMessage } from '@/lib/errors';
 import { onSubmit } from '@/lib/forms';
 
@@ -129,8 +130,24 @@ function ReturnBanner() {
   return <Alert tone="info"><span className="inline-flex items-center gap-2"><Spinner /> Waiting for the payment confirmation…</span></Alert>;
 }
 
-/** Admin: current plan, plan comparison, paying online (or by bank transfer when allowed) and the payment history. */
+/**
+ * Admin: current plan, plan comparison, paying online (or by bank transfer when allowed) and the payment history.
+ * Inside the phone app this page is not offered (see planPurchaseHidden): it says so plainly, with no price and no link.
+ */
 export function BillingPage() {
+  if (planPurchaseHidden()) {
+    return (
+      <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-(--surface-border) bg-white p-8 text-center shadow-sm dark:bg-(--surface-bg)">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5"><CreditCard size={26} /></span>
+        <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">Not available in the app</h1>
+        <p className="mt-2 text-slate-600 dark:text-slate-300">{IN_APP_BILLING_NOTICE}</p>
+      </div>
+    );
+  }
+  return <BillingContent />;
+}
+
+function BillingContent() {
   const data = useBillingOverview();
   const [cycle, setCycle] = useState<'monthly' | 'annual'>('monthly');
   const [paying, setPaying] = useState<Plan | null>(null);

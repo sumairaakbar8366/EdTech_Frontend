@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Modal } from '@/components/ui';
 import type { SubscriptionState } from '@/features/billing/billing';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 
 const key = () => `schoolerp.trialAdvert.${new Date().toISOString().slice(0, 10)}`;
 
@@ -13,7 +14,7 @@ const key = () => `schoolerp.trialAdvert.${new Date().toISOString().slice(0, 10)
 export function TrialAdvert({ state, area }: { state: SubscriptionState | undefined; area: string }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const eligible = state?.phase === 'trial' && (area === 'admin' || area === 'principal');
+  const eligible = state?.phase === 'trial' && (area === 'admin' || area === 'principal') && !planPurchaseHidden();
   useEffect(() => {
     if (!eligible) return;
     try { if (localStorage.getItem(key())) return; } catch { return; }

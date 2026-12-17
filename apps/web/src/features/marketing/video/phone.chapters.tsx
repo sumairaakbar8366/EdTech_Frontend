@@ -244,10 +244,28 @@ function OfflineScreen({ kind, w, t }: ScreenProps) {
   );
 }
 
-/** A screenshot filling the 280 × 640 canvas. */
+/** The strip every phone has at the top: the time at the left, signal and battery at the right, clear of the camera and the rounded corners. */
+const STATUS_H = 34;
+const StatusBar = () => (
+  <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: STATUS_H, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 30px 0', fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>
+    <span>9:41</span>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+      <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 1.5, height: 10 }}>{[4, 6, 8, 10].map((h) => <i key={h} style={{ width: 2.5, height: h, background: '#0f172a', borderRadius: 1 }} />)}</span>
+      <span style={{ position: 'relative', width: 22, height: 11, border: '1.5px solid #0f172a', borderRadius: 3.5, padding: 1 }}><i style={{ display: 'block', width: '78%', height: '100%', background: '#0f172a', borderRadius: 1.5 }} /></span>
+    </span>
+  </div>
+);
+
+/**
+ * A screenshot in the 280 × 640 canvas. The picture keeps its own proportions below a status bar, so nothing at
+ * its top (the title, the bell and the menu buttons) is cut off by the camera or the rounded corners.
+ */
 const ScreenShotFill = ({ src, t }: { src: string; t: number }) => (
-  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-    <ScreenShot src={src} t={t} />
+  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#fff' }}>
+    <StatusBar />
+    <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS_H, bottom: 0, overflow: 'hidden' }}>
+      <ScreenShot src={src} t={t} zoom={0.015} />
+    </div>
   </div>
 );
 

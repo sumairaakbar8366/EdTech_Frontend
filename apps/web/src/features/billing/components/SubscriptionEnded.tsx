@@ -4,12 +4,13 @@ import { Button } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { SubscriptionState } from '@/features/billing/billing';
 import { PRODUCT_NAME } from '@/config/brand';
+import { IN_APP_BILLING_NOTICE } from '@/lib/nativeBridge';
 
 /**
  * Shown on every page once the trial (or plan) and its grace days have ended. The school is locked:
  * nothing is deleted, and the admin can pay to unlock everything at once.
  */
-export function SubscriptionEnded({ state, isAdmin }: { state: SubscriptionState; isAdmin: boolean }) {
+export function SubscriptionEnded({ state, isAdmin, adminNotice = false }: { state: SubscriptionState; isAdmin: boolean; /** In the phone app: the administrator is told where the subscription is managed. */ adminNotice?: boolean }) {
   const { logout } = useAuth();
   const trial = state.status === 'trialing';
   return (
@@ -32,6 +33,7 @@ export function SubscriptionEnded({ state, isAdmin }: { state: SubscriptionState
             <p className="mt-2 text-base text-slate-600 dark:text-slate-300">
               {state.usagePaused ? `Your school has grown past its ${PRODUCT_NAME} plan. Please contact your school office; as soon as the plan is changed,` : `Your school’s ${PRODUCT_NAME} subscription needs to be renewed. Please contact your school office; as soon as they renew,`} you can continue where you left off.
             </p>
+            {adminNotice && <p className="mt-3 text-base font-semibold text-slate-700 dark:text-slate-200">{IN_APP_BILLING_NOTICE}</p>}
             <div className="mt-6 flex justify-center"><Button variant="secondary" icon={LogOut} onClick={() => void logout()}>Sign out</Button></div>
           </>
         )}

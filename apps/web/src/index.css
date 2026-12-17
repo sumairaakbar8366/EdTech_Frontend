@@ -575,3 +575,11 @@ html.site-scale, html.site-scale body { overflow-x: hidden; max-width: 100%; }
   table[data-stack] tbody > tr[data-span] > td { display: block; text-align: center !important; }
   table[data-stack] tbody > tr[data-span] > td::before { display: none; }
 }
+
+/* Dark mode: grey helper text written for a white page (slate 400-600) is too dim on a dark surface.
+   Lift it unless the element already chooses its own dark colour; the landing page has its own rules. */
+@layer utilities {
+  :root[data-theme='dark'] :is(.text-slate-400, .text-slate-500, .text-slate-600):not([class*='dark:text-'], .landing *) {
+    color: var(--color-slate-300);
+  }
+}

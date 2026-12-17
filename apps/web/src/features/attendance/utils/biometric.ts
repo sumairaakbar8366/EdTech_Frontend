@@ -13,6 +13,15 @@ export async function phoneCanVerify(): Promise<boolean> {
   try { return browserSupportsWebAuthn() && (await platformAuthenticatorIsAvailable()); } catch { return false; }
 }
 
+/**
+ * Does this phone hold the person's attendance key? Only the phone that was registered does: a new or reset phone, or a
+ * reinstalled app, does not. In a browser the answer is not known here (null), so the check-in simply goes ahead.
+ */
+export async function thisPhoneHasKey(): Promise<boolean | null> {
+  if (!inNativeApp()) return null;
+  try { return (await nativeCall<{ has: boolean }>('biometric.hasKey', { userId: await userId() })).has; } catch { return null; }
+}
+
 /** What the person sees when they cancel the phone's fingerprint / face prompt. */
 export function biometricMessage(e: unknown): string | null {
   if (e instanceof NativeError) return e.message;

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { AreaLink } from '@/app/router/area';
 import { useSubscription } from '@/features/billing/billing';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 
 const KEY = 'schoolerp-upgrade-popup';
 const SNOOZE_MS = 3 * 86_400_000;
@@ -42,7 +43,7 @@ export function UpgradePopup() {
     setOpen(false);
     try { localStorage.setItem(KEY, String(Date.now())); } catch { /* private mode */ }
   };
-  if (!feature || !sub || support) return null;
+  if (!feature || !sub || support || planPurchaseHidden()) return null;
   const info = FEATURE_INFO[feature];
   const others = (missing.length ? missing : PLAN_FEATURES_LIST.filter((f) => f !== 'core')).filter((f) => f !== feature).slice(0, 3);
 

@@ -44,6 +44,7 @@ export function ResultsPage() {
                 {c.rank && <Badge tone="amber">Position {c.rank}</Badge>}
                 <Badge tone={c.passed ? 'emerald' : 'rose'}>{c.passed ? 'Passed' : 'Not passed'}</Badge>
               </div>
+              {!c.passed && <div className="mt-2 text-xs text-slate-500">Open to see which subject is below the pass mark.</div>}
             </button>
           </Tilt>
         ))}

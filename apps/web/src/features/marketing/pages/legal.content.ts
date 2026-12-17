@@ -5,8 +5,8 @@ export type Clause = string | { text: string; list: string[] };
 export interface LegalSection { title: string; clauses: Clause[] }
 export interface LegalDoc { title: string; intro: string; sections: LegalSection[] }
 
-export const LEGAL_EFFECTIVE = '26 November 2026';
-export const LEGAL_VERSION = '1.0';
+export const LEGAL_EFFECTIVE = '9 December 2026';
+export const LEGAL_VERSION = '1.1';
 
 const P = PRODUCT_NAME;
 const REACH = COMPANY_EMAIL ? `${COMPANY_EMAIL} or ${COMPANY_PHONE}` : COMPANY_PHONE;
@@ -324,6 +324,29 @@ const PRIVACY: LegalDoc = {
       title: 'Your rights and choices',
       clauses: [
         `You may ask to see, correct or delete personal information we hold about you, and to object to or restrict some uses. Students’ and parents’ requests go through their School first. To contact us, write to ${REACH}. We may need to confirm who you are before we act, and we will reply within a reasonable time.`,
+      ],
+    },
+    {
+      title: 'Deleting your account and data',
+      clauses: [
+        'You can ask us to delete your account and the personal information we hold about you at any time. This applies to everyone who has an account: school staff, teachers, students, parents and guardians, school owners and administrators. It applies in the same way on the website and in the mobile app.',
+        {
+          text: 'How to ask:',
+          list: [
+            'open the page “Delete your account and data” on our website (skooledtech.com/delete-account), also reachable from “My profile” in the app and the website, and send the short form; or',
+            `write to ${REACH}, with your name, your school, and the email address or User ID of your account; or`,
+            'ask your School’s administrator, who can deactivate your account and remove your personal records at the School.',
+          ],
+        },
+        'We may need to confirm that the request really comes from you before we act on it. We aim to answer within 7 days and to complete the request within 30 days, unless the law, or a School’s own records, require us to take longer.',
+        {
+          text: 'What we delete: your profile and contact details, your photo, your sign-in and the devices linked to it, and the personal information held in your account. Fingerprint and face data are checked on your own phone and are not stored on our servers, so there is nothing of that kind to delete from us.',
+          list: [
+            'Records that belong to the School, such as fees paid, attendance, results and school accounts, are the School’s records. The School decides how long they are kept; where we delete them on its instruction, or where they must remain, we remove or anonymise your name from them as far as the law and the School’s needs allow.',
+            'We keep payment records and security and audit records for as long as we need them for accounting, legal and security purposes, as described in “How long we keep information”.',
+          ],
+        },
+        'A School that wants to stop using the Service can ask us to export or delete all of its data. The School’s owner should write to us from the email address on the School’s account. Removing the app from your phone does not delete your account; please use the steps above.',
       ],
     },
     {

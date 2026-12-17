@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Card, EmptyState, IconButton, Input, Spinner } fr
 import { useToast } from '@/components/ui/Toast/Toast';
 import { useSubscription } from '@/features/billing/billing';
 import { DomainAddon } from '@/features/billing/components/DomainAddon';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 import { useSchoolSettings, useSettingsAction } from '@/features/settings/hooks/useSettings';
 import { settingsService } from '@/features/settings/services/settingsService';
 import { errorMessage } from '@/lib/errors';
@@ -26,7 +27,7 @@ export function DomainsCard() {
       <p className="mb-4 text-slate-600 dark:text-slate-300">
         Your school always works at <strong>{view.data?.school.address}</strong>. You can also use your own address, such as portal.yourschool.edu.
       </p>
-      {!allowed && <div className="mb-4"><DomainAddon /></div>}
+      {!allowed && !planPurchaseHidden() && <div className="mb-4"><DomainAddon /></div>}
       {allowed && <form onSubmit={onSubmit(() => add.mutate(hostname))} className="mb-4 flex flex-wrap gap-2">
         <div className="min-w-[16rem] flex-1"><Input aria-label="Domain" required value={hostname} onChange={(e) => setHostname(e.target.value)} placeholder="portal.yourschool.edu" /></div>
         <Button type="submit" icon={Plus} loading={add.isPending}>Add domain</Button>

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, type ReactNode } from 'react';
 import { Link, useNavigate, type LinkProps, type NavigateOptions } from 'react-router';
 import type { AreaSlug } from '@/config/roleAreas';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 
 const AreaContext = createContext<AreaSlug | null>(null);
 
@@ -29,6 +30,8 @@ export function useAreaPath(): (path: string) => string {
 /** Link whose `to` is an in-app path, resolved inside the current role area. */
 export function AreaLink({ to, ...props }: Omit<LinkProps, 'to'> & { to: string }) {
   const path = useAreaPath();
+  // Inside the phone app no link leads to buying a plan (see planPurchaseHidden).
+  if (/^\/(plans-and-billing|billing)(\/|$)/.test(to) && planPurchaseHidden()) return null;
   return <Link to={path(to)} {...props} />;
 }
 

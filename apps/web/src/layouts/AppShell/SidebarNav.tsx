@@ -32,7 +32,7 @@ export function SidebarNav({ nav, compact, onNavigate }: { nav: readonly ShellNa
                 <span className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${isActive ? 'text-orange-300' : 'text-slate-400 group-hover:text-white'}`}>
                   <Icon size={16} />
                 </span>
-                {!compact && <span className="truncate">{item.label}</span>}
+                {!compact && <span className="min-w-0 break-words py-1 leading-tight">{item.label}</span>}
                 {!compact && item.locked && <Lock size={13} className="ml-auto shrink-0 text-slate-400" aria-label="Not in your plan" />}
               </>
             )}

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
-import { api, changePassword as apiChangePassword, exchangeTicket, getOfflineState, login as apiLogin, logout as apiLogout, refreshSession, rememberSignedInUser } from '@/services/api/http';
+import { api, changePassword as apiChangePassword, completeDeviceCode as apiCompleteDeviceCode, exchangeTicket, getOfflineState, login as apiLogin, logout as apiLogout, refreshSession, rememberSignedInUser } from '@/services/api/http';
 import { prefetchForOffline } from '../../lib/offline/prefetch';
 import { type Me } from '@/types/session';
 
@@ -16,6 +16,8 @@ interface AuthState {
   reload: () => Promise<void>;
   /** Signs in with a one-time ticket (after sign-up) and returns the user. */
   loginWithTicket: (ticket: string) => Promise<Me>;
+  /** Finishes a sign-in with the code emailed to an administrator on a new device. */
+  completeDeviceCode: (verificationId: string, code: string) => Promise<Me>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -87,13 +89,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
+  const completeDeviceCode = useCallback(
+    async (verificationId: string, code: string) => {
+      await apiCompleteDeviceCode(verificationId, code);
+      const me = await api<Me>('/auth/me');
+      void afterSignIn(me);
+      queryClient.setQueryData(ME_KEY, me);
+      return me;
+    },
+    [queryClient],
+  );
+
   const reload = useCallback(async () => {
     queryClient.setQueryData(ME_KEY, await api<Me>('/auth/me'));
   }, [queryClient]);
 
   const value = useMemo(
-    () => ({ me: data ?? null, isLoading, login, logout, changePassword, reload, loginWithTicket }),
-    [data, isLoading, login, logout, changePassword, reload, loginWithTicket],
+    () => ({ me: data ?? null, isLoading, login, logout, changePassword, reload, loginWithTicket, completeDeviceCode }),
+    [data, isLoading, login, logout, changePassword, reload, loginWithTicket, completeDeviceCode],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

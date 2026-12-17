@@ -3,6 +3,7 @@ import { AreaLink } from '@/app/router/area';
 import { FEATURE_INFO, type PlanFeature } from '@schoolerp/shared';
 import { useBillingOverview } from '@/features/billing/billing';
 import { DomainAddon } from '@/features/billing/components/DomainAddon';
+import { planPurchaseHidden } from '@/lib/nativeBridge';
 
 /**
  * Add-ons and upgrades offered on the admin dashboard, like ads: the own domain (if not bought yet)
@@ -11,7 +12,7 @@ import { DomainAddon } from '@/features/billing/components/DomainAddon';
 export function AddonsStrip() {
   const o = useBillingOverview();
   const d = o.data;
-  if (!d) return null;
+  if (!d || planPurchaseHidden()) return null;
   const domain = d.addons.domain;
   const missing = (d.features.map((f) => f.key) as PlanFeature[]).filter((f) => f !== 'custom_domain' && !d.state.features.includes(f)).slice(0, 3);
   const showDomain = !domain.active && !domain.includedInPlan && !!domain.priceYearly && d.state.phase !== 'trial';
